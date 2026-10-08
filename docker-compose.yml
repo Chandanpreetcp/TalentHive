@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: talenthive-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: talenthive
+      POSTGRES_USER: talenthive
+      POSTGRES_PASSWORD: MyTalentHive@2026
+
+    ports:
+      - "9433:5432"
+
+    volumes:
+      - talenthive-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  talenthive-postgres-data:
