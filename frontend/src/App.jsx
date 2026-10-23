@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { CompanyProfilePage } from './pages/CompanyProfilePage';
 
 const AppContent = () => {
   const { isAuthenticated, isLoading } = useAuth();
+  const [currentView, setCurrentView] = useState('dashboard');
 
   if (isLoading) {
     return (
@@ -30,9 +32,13 @@ const AppContent = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-canvas)' }}>
-      <Navbar />
+      <Navbar onNavigateHome={() => setCurrentView('dashboard')} />
       <main style={{ flex: 1 }}>
-        <DashboardPage />
+        {currentView === 'company-profile' ? (
+          <CompanyProfilePage onNavigateBack={() => setCurrentView('dashboard')} />
+        ) : (
+          <DashboardPage onNavigate={setCurrentView} />
+        )}
       </main>
     </div>
   );

@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/RoleBadge';
 import {
   User, Mail, Phone, Calendar, ShieldCheck, 
-  Building2, Briefcase, FileCheck, Users, Sparkles
+  Building2, Briefcase, FileCheck, Users, Sparkles, ArrowRight
 } from 'lucide-react';
 
-export const DashboardPage = () => {
+export const DashboardPage = ({ onNavigate }) => {
   const { user } = useAuth();
 
   const formattedDate = user?.createdAt
@@ -190,19 +190,68 @@ export const DashboardPage = () => {
 
             {roleName === 'EMPLOYER' && (
               <>
-                <div style={{
-                  padding: '12px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'var(--bg-canvas)',
-                  border: '1px solid var(--border-light)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                }}>
-                  <Building2 size={18} />
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Company Profile & Branding</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Manage company information and industry details</div>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onNavigate && onNavigate('company-profile')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      onNavigate && onNavigate('company-profile');
+                    }
+                  }}
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-surface)',
+                    border: '1.5px solid var(--primary-black)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    cursor: 'pointer',
+                    transition: 'var(--transition)',
+                    boxShadow: 'var(--shadow-sm)',
+                  }}
+                  title="Open Company Profile & Branding"
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '10px',
+                      background: 'var(--primary-black)',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}>
+                      <Building2 size={18} />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--primary-black)' }}>
+                        Company Profile & Branding
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        Manage company details, logo, industry, and contact info
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    color: 'var(--primary-black)',
+                    padding: '6px 12px',
+                    borderRadius: 'var(--radius-full)',
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-light)',
+                  }}>
+                    <span>Manage</span>
+                    <ArrowRight size={13} />
                   </div>
                 </div>
 
