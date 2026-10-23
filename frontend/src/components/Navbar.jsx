@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { LogOut } from 'lucide-react';
 
-export const Navbar = () => {
+export const Navbar = ({ onNavigateHome }) => {
   const { user, logout } = useAuth();
 
   return (
@@ -26,7 +26,16 @@ export const Navbar = () => {
         gap: '16px',
       }}>
         {/* Left: Brand with Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          onClick={onNavigateHome}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            cursor: onNavigateHome ? 'pointer' : 'default',
+          }}
+          title="TalentHive Dashboard"
+        >
           <img
             src="/logo.png"
             alt="TalentHive Logo"

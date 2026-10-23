@@ -58,7 +58,7 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
-                            log.warn("Security Filter: Unauthorized access to '{}' - {}", request.getRequestURI(), authException.getMessage());
+                            log.error("Security Filter: Unauthorized access to '{}' - {}", request.getRequestURI(), authException.getMessage(), authException);
                             response.setContentType("application/json");
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                             response.getWriter().write("{\"success\":false,\"message\":\"Unauthorized: " + authException.getMessage() + "\",\"data\":null}");
