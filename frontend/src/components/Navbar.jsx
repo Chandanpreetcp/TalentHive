@@ -1,6 +1,5 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { RoleBadge } from './RoleBadge';
 import { LogOut } from 'lucide-react';
 
 export const Navbar = () => {
@@ -11,16 +10,16 @@ export const Navbar = () => {
       position: 'sticky',
       top: 0,
       zIndex: 40,
-      background: 'rgba(255, 255, 255, 0.94)',
+      background: 'rgba(255, 255, 255, 0.96)',
       backdropFilter: 'blur(16px)',
       WebkitBackdropFilter: 'blur(16px)',
       borderBottom: '1px solid var(--border-light)',
-      padding: '14px 28px',
+      padding: '14px 32px',
       transition: 'var(--transition)',
+      width: '100%',
     }}>
       <div style={{
-        maxWidth: '900px',
-        margin: '0 auto',
+        width: '100%',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -53,14 +52,14 @@ export const Navbar = () => {
           </div>
         </div>
 
-        {/* Right: User Role Capsule & Sign Out */}
+        {/* Right: Candidate Info & Sign Out (No role badge) */}
         {user ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              padding: '5px 12px 5px 6px',
+              padding: '4px 14px 4px 5px',
               borderRadius: 'var(--radius-full)',
               background: 'var(--bg-canvas)',
               border: '1px solid var(--border-light)',
@@ -82,28 +81,24 @@ export const Navbar = () => {
                 {user.firstName ? user.firstName.charAt(0).toUpperCase() : 'U'}
               </div>
 
-              <div style={{ textAlign: 'left' }}>
-                <div style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  color: 'var(--text-main)',
-                  lineHeight: 1.2,
-                }}>
-                  {user.firstName} {user.lastName}
-                </div>
-                <div style={{ marginTop: '2px' }}>
-                  <RoleBadge role={user.role} />
-                </div>
-              </div>
+              {/* Name Only */}
+              <span style={{
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                color: 'var(--text-main)',
+                letterSpacing: '-0.01em',
+              }}>
+                {user.firstName} {user.lastName}
+              </span>
             </div>
 
-            {/* Logout Button */}
+            {/* Logout Button Beside Name */}
             <button
               onClick={logout}
               className="icon-btn"
               title="Sign Out"
               aria-label="Sign out"
-              style={{ width: '40px', height: '40px', borderRadius: '50%' }}
+              style={{ width: '38px', height: '38px', borderRadius: '50%' }}
             >
               <LogOut size={16} />
             </button>
