@@ -12,12 +12,12 @@ import {
 
 const FILTER_PILLS = [
   { id: 'all', label: 'All Opportunities' },
+  { id: 'talenthive', label: 'Thru TalentHive' },
+  { id: 'direct', label: 'Direct Apply' },
   { id: 'saved', label: 'Saved Jobs' },
   { id: 'remote', label: 'Remote' },
   { id: 'hybrid', label: 'Hybrid' },
   { id: 'fulltime', label: 'Full-time' },
-  { id: 'engineering', label: 'Engineering' },
-  { id: 'design', label: 'Design & Creative' },
 ];
 
 export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) => {
@@ -199,6 +199,12 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
   // Filter jobs by active quick-filter chip
   const filteredJobs = jobs.filter((job) => {
     if (activeFilter === 'all') return true;
+    if (activeFilter === 'talenthive') {
+      return !job.hiringType || job.hiringType === 'THRU_TALENTHIVE' || job.hiringType === 'HIRE_WITH_TALENTHIVE' || job.hiringType === 'RECRUITER_LED';
+    }
+    if (activeFilter === 'direct') {
+      return job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING';
+    }
     if (activeFilter === 'saved') {
       return savedJobs.has(job.id);
     }
@@ -210,12 +216,6 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
     }
     if (activeFilter === 'fulltime') {
       return (job.opportunityType || '').toLowerCase().includes('full-time');
-    }
-    if (activeFilter === 'engineering') {
-      return (job.department || '').toLowerCase().includes('engineer') || (job.title || '').toLowerCase().includes('engineer');
-    }
-    if (activeFilter === 'design') {
-      return (job.department || '').toLowerCase().includes('design') || (job.title || '').toLowerCase().includes('design');
     }
     return true;
   });
@@ -486,7 +486,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                           Actively Recruiting
                         </span>
 
-                        {job.hiringType === 'DIRECT_HIRING' ? (
+                        {(job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
                           <span style={{
                             fontSize: '0.68rem',
                             fontWeight: 700,
@@ -498,18 +498,6 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                           }}>
                             Direct Hiring
                           </span>
-                        ) : job.hiringType === 'RECRUITER_LED' ? (
-                          <span style={{
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-full)',
-                            background: '#faf5ff',
-                            color: '#6b21a8',
-                            border: '1px solid #e9d5ff',
-                          }}>
-                            Recruiter-Led
-                          </span>
                         ) : (
                           <span style={{
                             fontSize: '0.68rem',
@@ -520,7 +508,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                             color: '#1d4ed8',
                             border: '1px solid #bfdbfe',
                           }}>
-                            Hire with TalentHive
+                            Thru TalentHive
                           </span>
                         )}
 
@@ -643,13 +631,11 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     <span>Posted {job.postedAt ? new Date(job.postedAt).toLocaleDateString() : 'Recently'}</span>
                     {isApplied ? (
                       <span style={{ fontWeight: 700, color: '#15803d' }}>View Application →</span>
-                    ) : job.hiringType === 'DIRECT_HIRING' ? (
+                    ) : (job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
                       <span style={{ fontWeight: 700, color: 'var(--primary-black)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                         <span>Apply on employer site</span>
                         <ExternalLink size={11} />
                       </span>
-                    ) : job.hiringType === 'RECRUITER_LED' ? (
-                      <span style={{ fontWeight: 700, color: '#6b21a8' }}>Express Interest →</span>
                     ) : (
                       <span style={{ fontWeight: 700, color: 'var(--primary-black)' }}>Apply on TalentHive →</span>
                     )}
@@ -689,7 +675,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     Verified Opportunity
                   </span>
 
-                  {selectedJob.hiringType === 'DIRECT_HIRING' ? (
+                  {(selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
                     <span style={{
                       fontSize: '0.72rem',
                       fontWeight: 700,
@@ -701,18 +687,6 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     }}>
                       Direct Hiring • Employer Site
                     </span>
-                  ) : selectedJob.hiringType === 'RECRUITER_LED' ? (
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      padding: '3px 10px',
-                      borderRadius: 'var(--radius-full)',
-                      background: '#faf5ff',
-                      color: '#6b21a8',
-                      border: '1px solid #e9d5ff',
-                    }}>
-                      TalentHive Recruiter-Led
-                    </span>
                   ) : (
                     <span style={{
                       fontSize: '0.72rem',
@@ -723,7 +697,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                       color: '#1d4ed8',
                       border: '1px solid #bfdbfe',
                     }}>
-                      Hire with TalentHive
+                      Thru TalentHive • 1-Click Apply
                     </span>
                   )}
 
@@ -811,7 +785,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                       <Check size={16} />
                       <span>Application Submitted</span>
                     </button>
-                  ) : selectedJob.hiringType === 'DIRECT_HIRING' ? (
+                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
                     <button
                       onClick={() => {
                         if (selectedJob.externalApplyUrl) {
@@ -833,25 +807,6 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     >
                       <span>Apply on employer site</span>
                       <ExternalLink size={15} />
-                    </button>
-                  ) : selectedJob.hiringType === 'RECRUITER_LED' ? (
-                    <button
-                      onClick={() => handleOpenApplyModal(selectedJob)}
-                      className="btn btn-primary"
-                      style={{
-                        padding: '12px 28px',
-                        fontSize: '0.92rem',
-                        borderRadius: 'var(--radius-full)',
-                        fontWeight: 700,
-                        background: '#6b21a8',
-                        borderColor: '#6b21a8',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                      }}
-                    >
-                      <Send size={15} />
-                      <span>Express Interest</span>
                     </button>
                   ) : (
                     <button
@@ -904,12 +859,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '10px' }}>
                   {appliedJobs.has(selectedJob.id) ? (
                     <span>Your application is currently active. You can track progress or review callbacks in your tracker.</span>
-                  ) : selectedJob.hiringType === 'DIRECT_HIRING' ? (
-                    <span>Direct hiring: Clicking will take you to {selectedJob.companyName}'s official career site to complete your application.</span>
-                  ) : selectedJob.hiringType === 'RECRUITER_LED' ? (
-                    <span>TalentHive recruiter-led: Dedicated TalentHive talent partners screen and present candidates directly to {selectedJob.companyName}.</span>
+                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
+                    <span>Direct hiring: Clicking will take you to {selectedJob.companyName}'s official career portal or ATS to complete your application.</span>
                   ) : (
-                    <span>Hire with TalentHive: 1-click application handled completely inside TalentHive with your selected resume.</span>
+                    <span>Thru TalentHive: 1-click application handled completely inside TalentHive with your verified candidate profile and selected resume.</span>
                   )}
                 </div>
               </div>
@@ -1008,11 +961,11 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', color: applyModalJob.hiringType === 'RECRUITER_LED' ? '#6b21a8' : 'var(--text-muted)' }}>
-                  {applyModalJob.hiringType === 'RECRUITER_LED' ? 'TalentHive Recruiter Concierge' : 'Easy Application'}
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                  Thru TalentHive Application
                 </span>
                 <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '2px' }}>
-                  {applyModalJob.hiringType === 'RECRUITER_LED' ? `Express Interest: ${applyModalJob.title}` : `Apply to ${applyModalJob.companyName}`}
+                  Apply to {applyModalJob.companyName}
                 </h2>
               </div>
               <button onClick={() => setApplyModalJob(null)} className="icon-btn" style={{ width: '32px', height: '32px' }}>
@@ -1254,13 +1207,9 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     disabled={applying}
                     onClick={handleConfirmApply}
                     className="btn btn-primary"
-                    style={{
-                      minWidth: '150px',
-                      background: applyModalJob.hiringType === 'RECRUITER_LED' ? '#6b21a8' : 'var(--primary-black)',
-                      borderColor: applyModalJob.hiringType === 'RECRUITER_LED' ? '#6b21a8' : 'var(--primary-black)',
-                    }}
+                    style={{ minWidth: '160px' }}
                   >
-                    {applying ? 'Submitting...' : applyModalJob.hiringType === 'RECRUITER_LED' ? 'Express Interest' : 'Submit Application'}
+                    {applying ? 'Submitting...' : 'Submit Application'}
                   </button>
                 </div>
               </div>

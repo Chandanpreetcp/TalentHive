@@ -54,8 +54,24 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
                 .orElse(null);
 
         if (profile == null && requireExists) {
-            log.warn("Company profile missing for employer '{}'", normalizedEmail);
-            throw new ResourceNotFoundException("Company profile not found. Please complete your company profile before managing workforce requirements.");
+            log.info("Company profile missing for employer '{}', auto-provisioning baseline profile", normalizedEmail);
+            String companyName = (employer.getFirstName() != null && !employer.getFirstName().isBlank())
+                    ? employer.getFirstName() + "'s Company"
+                    : "My Enterprise";
+            profile = new CompanyProfile(
+                    employer,
+                    companyName,
+                    null,
+                    "Technology & Business Services",
+                    "11-50 employees",
+                    "Forward-thinking organization hiring top talent on TalentHive.",
+                    "Remote / Global",
+                    "https://talenthive.com",
+                    employer.getEmail(),
+                    employer.getPhone()
+            );
+            profile = companyProfileRepository.save(profile);
+            log.info("Auto-provisioned initial company profile for employer '{}': '{}'", normalizedEmail, companyName);
         }
 
         return profile;

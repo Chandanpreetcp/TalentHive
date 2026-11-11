@@ -313,8 +313,13 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       errors.department = 'Department is required';
     }
 
+    // If jobRole is empty, default to title for convenience
     if (!formData.jobRole?.trim()) {
-      errors.jobRole = 'Job role / position is required';
+      if (formData.title?.trim()) {
+        formData.jobRole = formData.title.trim();
+      } else {
+        errors.jobRole = 'Job role / position is required';
+      }
     }
 
     const openingsNum = parseInt(formData.openings, 10);
@@ -335,19 +340,45 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
   };
 
   const handleSubmit = async (targetStatus) => {
-    if (!companyProfile) {
-      showNotification('error', 'Please configure your Company Profile before saving or posting requirements.');
+    // 1. Validate form
+    if (!validateForm()) {
+      const errorMsg = formErrors.title || formErrors.jobRole || formErrors.jobDescription || formErrors.externalApplyUrl || 'Please fill in all required fields highlighted in red.';
+      showNotification('error', errorMsg);
       return;
     }
 
-    if (!validateForm()) {
-      return;
+    // 2. Ensure company profile exists (or auto-provision basic profile so posting is never blocked)
+    if (!companyProfile) {
+      try {
+        const defaultCompany = {
+          companyName: user?.firstName ? `${user.firstName}'s Enterprise` : 'My Organization',
+          industry: 'Technology & Services',
+          companySize: '11-50 employees',
+          aboutUs: 'Innovative organization hiring top talent on TalentHive.',
+          officeLocation: 'Remote',
+          website: 'https://talenthive.com',
+          contactEmail: user?.email || 'careers@company.com'
+        };
+        const createdProf = await companyProfileApi.createProfile(defaultCompany);
+        if (createdProf && createdProf.data) {
+          setCompanyProfile(createdProf.data);
+        }
+      } catch (e) {
+        console.warn('Auto profile setup fallback:', e);
+      }
     }
 
     setSubmitting(true);
     const payload = {
       ...formData,
-      openings: parseInt(formData.openings, 10),
+      jobRole: formData.jobRole?.trim() || formData.title?.trim(),
+      hiringType: (formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING')
+        ? 'DIRECT_HIRING'
+        : 'HIRE_WITH_TALENTHIVE',
+      externalApplyUrl: (formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING')
+        ? formData.externalApplyUrl?.trim()
+        : null,
+      openings: parseInt(formData.openings, 10) || 1,
       status: targetStatus
     };
 
@@ -379,7 +410,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       }
     } catch (err) {
       console.error('Failed to save requirement:', err);
-      showNotification('error', err.response?.data?.message || 'Failed to save requirement. Please check inputs.');
+      showNotification('error', err.response?.data?.message || err.message || 'Failed to save requirement. Please check inputs.');
     } finally {
       setSubmitting(false);
     }
