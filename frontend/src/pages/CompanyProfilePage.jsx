@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { companyProfileApi } from '../api/companyProfileApi';
+import { workforceRequirementApi } from '../api/workforceRequirementApi';
 import {
   Building2, Globe, Mail, Phone, MapPin, Users,
-  ArrowLeft, Edit3, Save, CheckCircle, AlertCircle,
-  ExternalLink, Sparkles, Image, Briefcase
+  ArrowLeft, Edit3, Save, AlertCircle,
+  ExternalLink, Image, Briefcase, Plus, Share2,
+  CheckCircle2, ChevronRight
 } from 'lucide-react';
 
 const INDUSTRY_OPTIONS = [
@@ -31,14 +33,17 @@ const COMPANY_SIZE_OPTIONS = [
   '1000+ employees (Global Corporation)',
 ];
 
-export const CompanyProfilePage = ({ onNavigateBack }) => {
+export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements }) => {
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
+  const [openJobs, setOpenJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'jobs'
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const [formData, setFormData] = useState({
     companyName: '',
@@ -53,30 +58,44 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
   });
 
   useEffect(() => {
-    fetchProfile();
+    fetchProfileAndJobs();
   }, []);
 
-  const fetchProfile = async () => {
+  const fetchProfileAndJobs = async () => {
     setLoading(true);
     setError('');
     try {
-      const response = await companyProfileApi.getProfile();
-      if (response && response.data) {
-        setProfile(response.data);
-        populateFormData(response.data);
-        setIsEditing(false);
-      } else {
-        // No profile found yet -> open creation form
-        setProfile(null);
-        setIsEditing(true);
+      // 1. Fetch Company Profile
+      try {
+        const response = await companyProfileApi.getProfile();
+        if (response && response.data) {
+          setProfile(response.data);
+          populateFormData(response.data);
+          setIsEditing(false);
+        } else {
+          setProfile(null);
+          setIsEditing(true);
+        }
+      } catch (profErr) {
+        if (profErr.response?.status === 404) {
+          setProfile(null);
+          setIsEditing(true);
+        } else {
+          throw profErr;
+        }
+      }
+
+      // 2. Fetch Active Postings from this company
+      try {
+        const jobsRes = await workforceRequirementApi.getRequirements();
+        if (jobsRes && jobsRes.data && Array.isArray(jobsRes.data)) {
+          setOpenJobs(jobsRes.data.filter(j => j.status === 'POSTED' || j.status === 'ACTIVE'));
+        }
+      } catch (jobsErr) {
+        console.warn('Jobs fetch notice:', jobsErr);
       }
     } catch (err) {
-      if (err.response?.status === 404) {
-        setProfile(null);
-        setIsEditing(true);
-      } else {
-        setError(err.response?.data?.message || err.message || 'Failed to load company profile');
-      }
+      setError(err.response?.data?.message || err.message || 'Failed to load company profile');
     } finally {
       setLoading(false);
     }
@@ -131,11 +150,9 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
 
       let response;
       if (profile && profile.id) {
-        // Update existing profile
         response = await companyProfileApi.updateProfile(payload);
         setSuccessMessage('Company profile updated successfully!');
       } else {
-        // Create new profile
         response = await companyProfileApi.createProfile(payload);
         setSuccessMessage('Company profile created successfully!');
       }
@@ -158,11 +175,16 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
       populateFormData(profile);
       setIsEditing(false);
       setError('');
-    } else {
-      if (onNavigateBack) {
-        onNavigateBack();
-      }
+    } else if (onNavigateBack) {
+      onNavigateBack();
     }
+  };
+
+  const handleShare = () => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    });
   };
 
   if (loading) {
@@ -183,18 +205,20 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
 
   return (
     <div style={{
-      maxWidth: '960px',
+      maxWidth: '1040px',
       margin: '0 auto',
       padding: '36px 20px 80px',
       width: '100%',
     }}>
       
-      {/* Top Navigation Bar */}
+      {/* Top Bar: Navigation & Quick Actions */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: '28px',
+        marginBottom: '24px',
+        flexWrap: 'wrap',
+        gap: '12px',
       }}>
         <button
           onClick={onNavigateBack}
@@ -209,51 +233,89 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
           }}
         >
           <ArrowLeft size={16} />
-          <span>Back to Dashboard</span>
+          <span>Dashboard</span>
         </button>
 
-        {profile && !isEditing && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button
-            onClick={() => setIsEditing(true)}
-            className="btn btn-primary"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '8px 20px',
-              fontSize: '0.85rem',
-              borderRadius: 'var(--radius-full)',
-            }}
+            onClick={handleShare}
+            className="btn btn-secondary"
+            style={{ padding: '8px 16px', fontSize: '0.85rem' }}
+            title="Copy public company page link"
           >
-            <Edit3 size={15} />
-            <span>Edit Profile</span>
+            <Share2 size={15} />
+            <span>{copiedLink ? 'Link Copied!' : 'Share Company Page'}</span>
           </button>
-        )}
+
+          {profile && !isEditing && (
+            <button
+              onClick={() => setIsEditing(true)}
+              className="btn btn-primary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 20px',
+                fontSize: '0.85rem',
+                borderRadius: 'var(--radius-full)',
+              }}
+            >
+              <Edit3 size={15} />
+              <span>Edit Company Info</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Notifications */}
       {successMessage && (
-        <div className="alert-box alert-success" style={{ marginBottom: '24px' }}>
-          <CheckCircle size={18} style={{ flexShrink: 0 }} />
-          <div>{successMessage}</div>
+        <div style={{
+          padding: '14px 18px',
+          borderRadius: 'var(--radius-sm)',
+          background: 'var(--accent-green-subtle)',
+          color: 'var(--accent-green)',
+          marginBottom: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          fontSize: '0.9rem',
+          border: '1px solid rgba(16, 185, 129, 0.2)',
+        }}>
+          <CheckCircle2 size={18} />
+          <span>{successMessage}</span>
         </div>
       )}
 
       {error && (
-        <div className="alert-box alert-error" style={{ marginBottom: '24px' }}>
-          <AlertCircle size={18} style={{ flexShrink: 0 }} />
-          <div>{error}</div>
+        <div style={{
+          padding: '14px 18px',
+          borderRadius: 'var(--radius-sm)',
+          background: 'var(--accent-red-subtle)',
+          color: 'var(--accent-red)',
+          marginBottom: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          fontSize: '0.9rem',
+          border: '1px solid rgba(239, 68, 68, 0.2)',
+        }}>
+          <AlertCircle size={18} />
+          <span>{error}</span>
         </div>
       )}
 
       {/* ============================================================ */}
-      {/* VIEW MODE                                                    */}
+      {/* VIEW MODE: INDEED-STYLE COMPANY PAGE                         */}
       {/* ============================================================ */}
       {!isEditing && profile ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
-          {/* Company Hero Card */}
-          <div className="card-white" style={{ padding: '36px' }}>
+          {/* Main Hero Header Card */}
+          <div className="card-white" style={{
+            padding: '36px',
+            position: 'relative',
+            overflow: 'hidden',
+          }}>
             <div style={{
               display: 'flex',
               flexDirection: 'row',
@@ -261,31 +323,32 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
               gap: '24px',
               flexWrap: 'wrap',
             }}>
-              {/* Logo / Monogram */}
+              
+              {/* Logo / Monogram Avatar */}
               {profile.logoUrl ? (
                 <img
                   src={profile.logoUrl}
                   alt={`${profile.companyName} logo`}
                   onError={(e) => {
                     e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'flex';
+                    if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
                   }}
                   style={{
-                    width: '88px',
-                    height: '88px',
-                    borderRadius: '20px',
+                    width: '84px',
+                    height: '84px',
+                    borderRadius: '16px',
                     objectFit: 'cover',
                     border: '1px solid var(--border-light)',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
                   }}
                 />
               ) : null}
 
               <div
                 style={{
-                  width: '88px',
-                  height: '88px',
-                  borderRadius: '20px',
+                  width: '84px',
+                  height: '84px',
+                  borderRadius: '16px',
                   background: 'var(--primary-black)',
                   color: '#ffffff',
                   display: profile.logoUrl ? 'none' : 'flex',
@@ -294,7 +357,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
                   fontSize: '2rem',
                   fontWeight: 800,
                   fontFamily: 'var(--font-display)',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.08)',
                   flexShrink: 0,
                 }}
               >
@@ -302,23 +365,37 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
               </div>
 
               {/* Title & Metadata */}
-              <div style={{ flex: 1, minWidth: '260px' }}>
+              <div style={{ flex: 1, minWidth: '280px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
                   <h1 style={{
-                    fontSize: '1.85rem',
+                    fontSize: '2rem',
                     fontWeight: 800,
-                    letterSpacing: '-0.03em',
+                    letterSpacing: '-0.035em',
                     color: 'var(--primary-black)',
                     margin: 0,
                   }}>
                     {profile.companyName}
                   </h1>
-                  <span className="badge-role" style={{ fontSize: '0.72rem', padding: '3px 10px' }}>
-                    Verified Employer
+
+                  <span style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '3px 10px',
+                    borderRadius: 'var(--radius-full)',
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-light)',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    color: 'var(--primary-black)',
+                  }}>
+                    <CheckCircle2 size={13} color="var(--accent-green)" />
+                    <span>Verified Employer</span>
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                {/* Industry & Size Pills */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
                   <span style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -327,7 +404,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
                     borderRadius: 'var(--radius-full)',
                     background: 'var(--bg-canvas)',
                     border: '1px solid var(--border-light)',
-                    fontSize: '0.8rem',
+                    fontSize: '0.82rem',
                     fontWeight: 600,
                     color: 'var(--text-main)',
                   }}>
@@ -343,7 +420,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
                     borderRadius: 'var(--radius-full)',
                     background: 'var(--bg-canvas)',
                     border: '1px solid var(--border-light)',
-                    fontSize: '0.8rem',
+                    fontSize: '0.82rem',
                     fontWeight: 600,
                     color: 'var(--text-main)',
                   }}>
@@ -356,11 +433,11 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '20px',
+                  gap: '24px',
                   flexWrap: 'wrap',
-                  fontSize: '0.85rem',
+                  fontSize: '0.86rem',
                   color: 'var(--text-secondary)',
-                  paddingTop: '12px',
+                  paddingTop: '14px',
                   borderTop: '1px solid var(--border-light)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -389,91 +466,256 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
                   )}
                 </div>
               </div>
+
             </div>
           </div>
 
-          {/* Description & Overview */}
-          <div className="card-white" style={{ padding: '32px' }}>
-            <h2 style={{
-              fontSize: '1.15rem',
-              fontWeight: 800,
-              color: 'var(--primary-black)',
-              marginBottom: '14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}>
-              <Building2 size={18} />
-              <span>Company Description & Overview</span>
-            </h2>
-
-            <p style={{
-              fontSize: '0.92rem',
-              lineHeight: 1.7,
-              color: 'var(--text-main)',
-              whiteSpace: 'pre-wrap',
-              margin: 0,
-            }}>
-              {profile.description || 'No company description provided yet. Click "Edit Profile" to add an overview for prospective talent.'}
-            </p>
-          </div>
-
-          {/* Contact & Location Details Grid */}
+          {/* Indeed-Style Sub-Navigation Tabs */}
           <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            borderBottom: '1px solid var(--border-light)',
+            paddingBottom: '2px',
           }}>
-            {/* Office Location Card */}
-            <div className="card-white" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-                <div className="icon-btn" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
-                  <MapPin size={16} />
-                </div>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>Primary Office Location</h3>
-              </div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                {profile.officeLocation}
-              </div>
-            </div>
+            <button
+              onClick={() => setActiveTab('overview')}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                padding: '10px 18px',
+                fontSize: '0.92rem',
+                fontWeight: 700,
+                color: activeTab === 'overview' ? 'var(--primary-black)' : 'var(--text-secondary)',
+                borderBottom: activeTab === 'overview' ? '2.5px solid var(--primary-black)' : '2.5px solid transparent',
+                cursor: 'pointer',
+                transition: 'var(--transition-fast)',
+              }}
+            >
+              About & Overview
+            </button>
 
-            {/* Contact Email Card */}
-            <div className="card-white" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-                <div className="icon-btn" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
-                  <Mail size={16} />
-                </div>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>Official Contact Email</h3>
-              </div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                {profile.contactEmail ? (
-                  <a href={`mailto:${profile.contactEmail}`} style={{ color: 'var(--primary-black)', textDecoration: 'none' }}>
-                    {profile.contactEmail}
-                  </a>
-                ) : (
-                  'Not specified'
-                )}
-              </div>
-            </div>
-
-            {/* Direct Phone Card */}
-            <div className="card-white" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-                <div className="icon-btn" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
-                  <Phone size={16} />
-                </div>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>Contact Phone</h3>
-              </div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                {profile.contactPhone || 'Not specified'}
-              </div>
-            </div>
+            <button
+              onClick={() => setActiveTab('jobs')}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                padding: '10px 18px',
+                fontSize: '0.92rem',
+                fontWeight: 700,
+                color: activeTab === 'jobs' ? 'var(--primary-black)' : 'var(--text-secondary)',
+                borderBottom: activeTab === 'jobs' ? '2.5px solid var(--primary-black)' : '2.5px solid transparent',
+                cursor: 'pointer',
+                transition: 'var(--transition-fast)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>Open Positions</span>
+              <span style={{
+                background: activeTab === 'jobs' ? 'var(--primary-black)' : 'var(--bg-canvas)',
+                color: activeTab === 'jobs' ? '#ffffff' : 'var(--text-secondary)',
+                padding: '2px 8px',
+                borderRadius: 'var(--radius-full)',
+                fontSize: '0.75rem',
+                fontWeight: 800,
+                border: '1px solid var(--border-light)',
+              }}>
+                {openJobs.length}
+              </span>
+            </button>
           </div>
+
+          {/* TAB 1: ABOUT & OVERVIEW */}
+          {activeTab === 'overview' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+              
+              {/* Description Card */}
+              <div className="card-white" style={{ padding: '32px' }}>
+                <h2 style={{
+                  fontSize: '1.2rem',
+                  fontWeight: 800,
+                  color: 'var(--primary-black)',
+                  marginBottom: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}>
+                  <Building2 size={18} />
+                  <span>About {profile.companyName}</span>
+                </h2>
+
+                <p style={{
+                  fontSize: '0.94rem',
+                  lineHeight: 1.75,
+                  color: 'var(--text-main)',
+                  whiteSpace: 'pre-wrap',
+                  margin: 0,
+                }}>
+                  {profile.description || 'No detailed company description provided yet. Click "Edit Company Info" to articulate your company culture, mission, and products to attract premier candidates.'}
+                </p>
+              </div>
+
+              {/* Company Snapshot Grid */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gap: '20px',
+              }}>
+                {/* Office Location Card */}
+                <div className="card-white" style={{ padding: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                    <div className="icon-btn" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
+                      <MapPin size={16} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Headquarters</div>
+                      <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>Office Location</h3>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    {profile.officeLocation}
+                  </div>
+                </div>
+
+                {/* Contact Email Card */}
+                <div className="card-white" style={{ padding: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                    <div className="icon-btn" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
+                      <Mail size={16} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Recruiting Contact</div>
+                      <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>Official Email</h3>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    {profile.contactEmail ? (
+                      <a href={`mailto:${profile.contactEmail}`} style={{ color: 'var(--primary-black)', textDecoration: 'none' }}>
+                        {profile.contactEmail}
+                      </a>
+                    ) : (
+                      'Not specified'
+                    )}
+                  </div>
+                </div>
+
+                {/* Phone Card */}
+                <div className="card-white" style={{ padding: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                    <div className="icon-btn" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
+                      <Phone size={16} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Direct Line</div>
+                      <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>Contact Phone</h3>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    {profile.contactPhone || 'Not specified'}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* TAB 2: OPEN POSITIONS */}
+          {activeTab === 'jobs' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {openJobs.length === 0 ? (
+                <div className="card-white" style={{
+                  padding: '48px 24px',
+                  textAlign: 'center',
+                }}>
+                  <Briefcase size={36} color="var(--text-muted)" style={{ margin: '0 auto 14px' }} />
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '6px' }}>No active postings right now</h3>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', maxWidth: '440px', margin: '0 auto 20px' }}>
+                    You haven't published any open workforce requirements yet. Post your first opening to attract candidates.
+                  </p>
+                  {onNavigateToRequirements && (
+                    <button
+                      onClick={onNavigateToRequirements}
+                      className="btn btn-primary"
+                      style={{ padding: '9px 20px', fontSize: '0.85rem' }}
+                    >
+                      <Plus size={15} />
+                      <span>Create Job Opening</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {openJobs.map((job) => (
+                    <div
+                      key={job.id}
+                      className="card-white"
+                      style={{
+                        padding: '24px 28px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '16px',
+                        transition: 'var(--transition)',
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                          <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, color: 'var(--primary-black)' }}>
+                            {job.title}
+                          </h3>
+                          <span style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: 'var(--radius-full)',
+                            background: 'var(--accent-green-subtle)',
+                            color: 'var(--accent-green)',
+                            border: '1px solid rgba(16, 185, 129, 0.2)',
+                          }}>
+                            Active
+                          </span>
+                        </div>
+
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '14px',
+                          fontSize: '0.82rem',
+                          color: 'var(--text-secondary)',
+                          flexWrap: 'wrap',
+                        }}>
+                          <span>{job.department}</span>
+                          <span>•</span>
+                          <span>{job.opportunityType}</span>
+                          <span>•</span>
+                          <span>{job.openings} {job.openings === 1 ? 'opening' : 'openings'}</span>
+                        </div>
+                      </div>
+
+                      {onNavigateToRequirements && (
+                        <button
+                          onClick={onNavigateToRequirements}
+                          className="btn btn-secondary"
+                          style={{ padding: '7px 16px', fontSize: '0.82rem' }}
+                        >
+                          <span>Manage Opening</span>
+                          <ChevronRight size={14} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
         </div>
       ) : (
         /* ============================================================ */
-        /* EDIT / CREATE FORM MODE                                      */
+        /* EDIT / CREATE FORM MODE (INDEED MINIMAL AESTHETIC)            */
         /* ============================================================ */
         <div className="card-white" style={{ padding: '36px 32px' }}>
           
@@ -484,16 +726,16 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
             borderBottom: '1px solid var(--border-light)',
           }}>
             <h1 style={{
-              fontSize: '1.5rem',
+              fontSize: '1.6rem',
               fontWeight: 800,
               color: 'var(--primary-black)',
-              letterSpacing: '-0.02em',
+              letterSpacing: '-0.025em',
               marginBottom: '6px',
             }}>
-              {profile ? 'Edit Company Profile & Branding' : 'Create Company Profile & Branding'}
+              {profile ? 'Edit Company Information' : 'Setup Company Brand Page'}
             </h1>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: 0 }}>
-              Provide accurate organization information to represent your brand to job seekers across TalentHive.
+              Accurately describe your organization so job seekers can learn about your culture, leadership, and opportunities.
             </p>
           </div>
 
@@ -527,7 +769,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="logoUrl">
-                  Company Logo URL (Optional)
+                  Logo URL (Optional)
                 </label>
                 <div className="input-wrapper">
                   <Image size={18} className="input-icon" />
@@ -553,7 +795,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
             }}>
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="industry">
-                  Industry <span style={{ color: 'var(--accent-red)' }}>*</span>
+                  Industry Sector <span style={{ color: 'var(--accent-red)' }}>*</span>
                 </label>
                 <div className="input-wrapper">
                   <Briefcase size={18} className="input-icon" />
@@ -576,7 +818,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="companySize">
-                  Company Size <span style={{ color: 'var(--accent-red)' }}>*</span>
+                  Team Size <span style={{ color: 'var(--accent-red)' }}>*</span>
                 </label>
                 <div className="input-wrapper">
                   <Users size={18} className="input-icon" />
@@ -607,7 +849,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
             }}>
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="officeLocation">
-                  Primary Office Location <span style={{ color: 'var(--accent-red)' }}>*</span>
+                  Primary Headquarters Location <span style={{ color: 'var(--accent-red)' }}>*</span>
                 </label>
                 <div className="input-wrapper">
                   <MapPin size={18} className="input-icon" />
@@ -626,7 +868,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="website">
-                  Official Website
+                  Website URL
                 </label>
                 <div className="input-wrapper">
                   <Globe size={18} className="input-icon" />
@@ -652,7 +894,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
             }}>
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="contactEmail">
-                  Hiring & Contact Email
+                  Recruiting / Contact Email
                 </label>
                 <div className="input-wrapper">
                   <Mail size={18} className="input-icon" />
@@ -670,7 +912,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="contactPhone">
-                  Contact Phone Number
+                  Phone Number
                 </label>
                 <div className="input-wrapper">
                   <Phone size={18} className="input-icon" />
@@ -690,21 +932,21 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
             {/* Description Textarea */}
             <div className="form-group" style={{ marginBottom: '32px' }}>
               <label className="form-label" htmlFor="description">
-                Company Description & Culture
+                Company Description & Culture Overview
               </label>
               <textarea
                 id="description"
                 name="description"
                 rows={5}
                 className="form-input"
-                style={{ resize: 'vertical', lineHeight: 1.5 }}
-                placeholder="Share your company mission, culture, products, and what makes working at your organization unique..."
+                style={{ resize: 'vertical', lineHeight: 1.6 }}
+                placeholder="Share your company mission, working environment, values, and why talented people thrive on your team..."
                 value={formData.description}
                 onChange={handleChange}
               />
             </div>
 
-            {/* Form Actions */}
+            {/* Actions */}
             <div style={{
               display: 'flex',
               alignItems: 'center',
@@ -743,7 +985,7 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
                 ) : (
                   <>
                     <Save size={16} />
-                    <span>{profile ? 'Save Changes' : 'Create Company Profile'}</span>
+                    <span>{profile ? 'Save Changes' : 'Create Company Page'}</span>
                   </>
                 )}
               </button>
@@ -757,3 +999,5 @@ export const CompanyProfilePage = ({ onNavigateBack }) => {
     </div>
   );
 };
+
+export default CompanyProfilePage;

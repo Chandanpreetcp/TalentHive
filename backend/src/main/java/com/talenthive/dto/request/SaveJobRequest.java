@@ -1,0 +1,22 @@
+package com.talenthive.dto.request;
+
+public class SaveJobRequest {
+
+    private String notes;
+
+    public SaveJobRequest() {
+    }
+
+    public SaveJobRequest(String notes) {
+        this.notes = notes;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+}
+

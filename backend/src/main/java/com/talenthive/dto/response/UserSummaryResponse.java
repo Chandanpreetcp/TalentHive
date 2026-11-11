@@ -5,11 +5,10 @@ import com.talenthive.model.User;
 import com.talenthive.model.UserStatus;
 
 import java.time.Instant;
-import java.util.UUID;
 
 public class UserSummaryResponse {
 
-    private UUID id;
+    private Long id;
     private String email;
     private String firstName;
     private String lastName;
@@ -21,7 +20,7 @@ public class UserSummaryResponse {
     public UserSummaryResponse() {
     }
 
-    public UserSummaryResponse(UUID id, String email, String firstName, String lastName, String phone, Role role, UserStatus status, Instant createdAt) {
+    public UserSummaryResponse(Long id, String email, String firstName, String lastName, String phone, Role role, UserStatus status, Instant createdAt) {
         this.id = id;
         this.email = email;
         this.firstName = firstName;
@@ -45,11 +44,11 @@ public class UserSummaryResponse {
         );
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
