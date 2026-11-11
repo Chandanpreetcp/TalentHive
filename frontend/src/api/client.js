@@ -4,6 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 4000, // 4-second fail-fast timeout so requests don't hang if backend is offline
   headers: {
     'Content-Type': 'application/json',
   },

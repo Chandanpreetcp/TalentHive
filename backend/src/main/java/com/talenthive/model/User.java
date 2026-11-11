@@ -2,7 +2,6 @@ package com.talenthive.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
-import java.util.UUID;
 
 @Entity
 @Table(name = "users", indexes = {
@@ -12,9 +11,9 @@ import java.util.UUID;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", updatable = false, nullable = false)
-    private UUID id;
+    private Long id;
 
     @Column(name = "email", nullable = false, unique = true, length = 150)
     private String email;
@@ -74,11 +73,11 @@ public class User {
     }
 
     // Getters and Setters
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -112,6 +111,13 @@ public class User {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+    }
+
+    public String getFullName() {
+        if (firstName == null && lastName == null) return email != null ? email : "";
+        if (firstName == null) return lastName;
+        if (lastName == null) return firstName;
+        return (firstName + " " + lastName).trim();
     }
 
     public String getPhone() {

@@ -1,0 +1,230 @@
+package com.talenthive.dto.response;
+
+import com.talenthive.model.RequirementStatus;
+import com.talenthive.model.WorkforceRequirement;
+
+import java.time.Instant;
+
+public class WorkforceRequirementResponse {
+
+    private Long id;
+    private Long companyProfileId;
+    private String companyName;
+    private String companyLogoUrl;
+    private String companyLocation;
+    private String title;
+    private String opportunityType;
+    private String department;
+    private String jobRole;
+    private Integer openings;
+    private String jobDescription;
+    private RequirementStatus status;
+    private com.talenthive.model.HiringType hiringType;
+    private String externalApplyUrl;
+    private String moderationStatus;
+    private String moderationNotes;
+    private boolean deleted;
+    private Instant deletedAt;
+    private Instant createdAt;
+    private Instant updatedAt;
+    private Instant postedAt;
+
+    public WorkforceRequirementResponse() {
+    }
+
+    public static WorkforceRequirementResponse fromEntity(WorkforceRequirement entity) {
+        WorkforceRequirementResponse response = new WorkforceRequirementResponse();
+        response.setId(entity.getId());
+        if (entity.getCompanyProfile() != null) {
+            response.setCompanyProfileId(entity.getCompanyProfile().getId());
+            response.setCompanyName(entity.getCompanyProfile().getCompanyName());
+            response.setCompanyLogoUrl(entity.getCompanyProfile().getLogoUrl());
+            response.setCompanyLocation(entity.getCompanyProfile().getOfficeLocation());
+        }
+        response.setTitle(entity.getTitle());
+        response.setOpportunityType(entity.getOpportunityType());
+        response.setDepartment(entity.getDepartment());
+        response.setJobRole(entity.getJobRole());
+        response.setOpenings(entity.getOpenings());
+        response.setJobDescription(entity.getJobDescription());
+        response.setStatus(entity.getStatus());
+        response.setHiringType(entity.getHiringType());
+        response.setExternalApplyUrl(entity.getExternalApplyUrl());
+        response.setModerationStatus(entity.getModerationStatus());
+        response.setModerationNotes(entity.getModerationNotes());
+        response.setDeleted(entity.isDeleted());
+        response.setDeletedAt(entity.getDeletedAt());
+        response.setCreatedAt(entity.getCreatedAt());
+        response.setUpdatedAt(entity.getUpdatedAt());
+        response.setPostedAt(entity.getPostedAt());
+        return response;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getCompanyProfileId() {
+        return companyProfileId;
+    }
+
+    public void setCompanyProfileId(Long companyProfileId) {
+        this.companyProfileId = companyProfileId;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getOpportunityType() {
+        return opportunityType;
+    }
+
+    public void setOpportunityType(String opportunityType) {
+        this.opportunityType = opportunityType;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getJobRole() {
+        return jobRole;
+    }
+
+    public void setJobRole(String jobRole) {
+        this.jobRole = jobRole;
+    }
+
+    public Integer getOpenings() {
+        return openings;
+    }
+
+    public void setOpenings(Integer openings) {
+        this.openings = openings;
+    }
+
+    public String getJobDescription() {
+        return jobDescription;
+    }
+
+    public void setJobDescription(String jobDescription) {
+        this.jobDescription = jobDescription;
+    }
+
+    public RequirementStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(RequirementStatus status) {
+        this.status = status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public Instant getPostedAt() {
+        return postedAt;
+    }
+
+    public void setPostedAt(Instant postedAt) {
+        this.postedAt = postedAt;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(Instant deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public String getCompanyLogoUrl() {
+        return companyLogoUrl;
+    }
+
+    public void setCompanyLogoUrl(String companyLogoUrl) {
+        this.companyLogoUrl = companyLogoUrl;
+    }
+
+    public String getCompanyLocation() {
+        return companyLocation;
+    }
+
+    public void setCompanyLocation(String companyLocation) {
+        this.companyLocation = companyLocation;
+    }
+
+    public com.talenthive.model.HiringType getHiringType() {
+        return hiringType;
+    }
+
+    public void setHiringType(com.talenthive.model.HiringType hiringType) {
+        this.hiringType = hiringType;
+    }
+
+    public String getExternalApplyUrl() {
+        return externalApplyUrl;
+    }
+
+    public void setExternalApplyUrl(String externalApplyUrl) {
+        this.externalApplyUrl = externalApplyUrl;
+    }
+
+    public String getModerationStatus() {
+        return moderationStatus;
+    }
+
+    public void setModerationStatus(String moderationStatus) {
+        this.moderationStatus = moderationStatus;
+    }
+
+    public String getModerationNotes() {
+        return moderationNotes;
+    }
+
+    public void setModerationNotes(String moderationNotes) {
+        this.moderationNotes = moderationNotes;
+    }
+}

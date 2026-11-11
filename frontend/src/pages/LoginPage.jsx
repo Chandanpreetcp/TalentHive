@@ -95,7 +95,7 @@ export const LoginPage = () => {
             fontSize: '0.9rem',
             margin: 0,
           }}>
-            Enter your credentials to access the following portals
+            Ready to take the next step? Sign in to explore opportunities and manage workforce hiring.
           </p>
         </div>
 
