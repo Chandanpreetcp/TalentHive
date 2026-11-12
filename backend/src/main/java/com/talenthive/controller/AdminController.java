@@ -71,6 +71,16 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("Job moderated successfully", response));
     }
 
+    @PostMapping("/jobs/{id}/create-talenthive-requirement")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<WorkforceRequirementResponse>> createTalentHiveRequirement(
+            Authentication authentication,
+            @PathVariable Long id) {
+        WorkforceRequirementResponse response = adminService.createTalentHiveRequirementFromEmployerRequest(id, authentication.getName());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("TalentHive requirement created successfully and published to candidates", response));
+    }
+
     @GetMapping("/users")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<UserSummaryResponse>>> getUsers(

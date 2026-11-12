@@ -185,6 +185,70 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional
+    public WorkforceRequirementResponse createTalentHiveRequirementFromEmployerRequest(Long sourceJobId, String adminEmail) {
+        WorkforceRequirement sourceJob = requirementRepository.findById(sourceJobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Source requirement not found with ID: " + sourceJobId));
+
+        User admin = userRepository.findByEmailIgnoreCase(adminEmail.trim().toLowerCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Admin user not found with email: " + adminEmail));
+
+        // Ensure Admin has a TalentHive company profile
+        CompanyProfile talentHiveProfile = companyProfileRepository.findByEmployer(admin).orElse(null);
+        if (talentHiveProfile == null) {
+            talentHiveProfile = new CompanyProfile(
+                    admin,
+                    "TalentHive",
+                    null,
+                    "Technology & Business Services",
+                    "1000+ employees",
+                    "Official talent acquisition platform connecting high-growth enterprises with vetted talent.",
+                    "Remote / Global",
+                    "https://talenthive.com",
+                    admin.getEmail(),
+                    admin.getPhone()
+            );
+            talentHiveProfile = companyProfileRepository.save(talentHiveProfile);
+        }
+
+        String clientName = sourceJob.getCompanyProfile() != null
+                ? sourceJob.getCompanyProfile().getCompanyName()
+                : "Enterprise Client";
+
+        WorkforceRequirement talentHiveReq = new WorkforceRequirement(
+                talentHiveProfile,
+                sourceJob.getTitle(),
+                sourceJob.getOpportunityType(),
+                sourceJob.getDepartment(),
+                sourceJob.getJobRole(),
+                sourceJob.getOpenings(),
+                sourceJob.getJobDescription(),
+                RequirementStatus.POSTED
+        );
+        talentHiveReq.setHiringType(HiringType.THRU_TALENTHIVE);
+        talentHiveReq.setPostingTarget(PostingTarget.DIRECT_CANDIDATES);
+        talentHiveReq.setClientCompanyName(clientName);
+        talentHiveReq.setSourceRequirementId(sourceJob.getId());
+        talentHiveReq.setPostedAt(Instant.now());
+        talentHiveReq.setModerationStatus("APPROVED");
+
+        WorkforceRequirement saved = requirementRepository.save(talentHiveReq);
+        log.info("Created TalentHive requirement #{} for employer request #{} ({})",
+                saved.getId(), sourceJob.getId(), clientName);
+
+        auditLogRepository.save(new AuditLog(
+                adminEmail,
+                "CREATE_TALENTHIVE_REQUIREMENT",
+                "REQUIREMENT",
+                saved.getId(),
+                saved.getTitle(),
+                "Published separate official TalentHive requirement from employer request #" + sourceJob.getId() + " (" + clientName + ")"
+        ));
+
+        return WorkforceRequirementResponse.fromEntity(saved);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<UserSummaryResponse> getUsers(String role, String status, String query) {
         List<User> list = userRepository.findAll();

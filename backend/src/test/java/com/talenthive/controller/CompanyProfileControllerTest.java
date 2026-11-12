@@ -44,6 +44,9 @@ class CompanyProfileControllerTest {
     private CompanyProfileRepository companyProfileRepository;
 
     @Autowired
+    private com.talenthive.TestDatabaseCleaner cleaner;
+
+    @Autowired
     private DataInitializer dataInitializer;
 
     private String employerToken;
@@ -56,8 +59,7 @@ class CompanyProfileControllerTest {
                 .apply(springSecurity())
                 .build();
 
-        companyProfileRepository.deleteAll();
-        userRepository.deleteAll();
+        cleaner.clean();
 
         // Register Employer
         RegisterRequest employerReg = new RegisterRequest(
@@ -86,7 +88,7 @@ class CompanyProfileControllerTest {
 
     @AfterAll
     void tearDownAll() {
-        companyProfileRepository.deleteAll();
+        cleaner.clean();
         dataInitializer.run();
     }
 

@@ -50,6 +50,9 @@ class WorkforceRequirementControllerTest {
     private WorkforceRequirementRepository requirementRepository;
 
     @Autowired
+    private com.talenthive.TestDatabaseCleaner cleaner;
+
+    @Autowired
     private DataInitializer dataInitializer;
 
     private String employerToken;
@@ -63,9 +66,7 @@ class WorkforceRequirementControllerTest {
                 .apply(springSecurity())
                 .build();
 
-        requirementRepository.deleteAll();
-        companyProfileRepository.deleteAll();
-        userRepository.deleteAll();
+        cleaner.clean();
 
         // 1. Register Employer 1
         RegisterRequest empReq = new RegisterRequest(
@@ -141,9 +142,7 @@ class WorkforceRequirementControllerTest {
 
     @AfterAll
     void tearDown() {
-        requirementRepository.deleteAll();
-        companyProfileRepository.deleteAll();
-        userRepository.deleteAll();
+        cleaner.clean();
         dataInitializer.run();
     }
 

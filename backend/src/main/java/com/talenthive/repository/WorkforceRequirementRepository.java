@@ -38,6 +38,7 @@ public interface WorkforceRequirementRepository extends JpaRepository<WorkforceR
     @Query("SELECT r FROM WorkforceRequirement r " +
            "JOIN FETCH r.companyProfile cp " +
            "WHERE r.status = 'POSTED' AND r.deleted = false " +
+           "AND (r.postingTarget IS NULL OR r.postingTarget <> com.talenthive.model.PostingTarget.FOR_TALENTHIVE) " +
            "AND (:query IS NULL OR :query = '' OR LOWER(r.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(r.jobRole) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(cp.companyName) LIKE LOWER(CONCAT('%', :query, '%'))) " +
            "AND (:location IS NULL OR :location = '' OR LOWER(cp.officeLocation) LIKE LOWER(CONCAT('%', :location, '%')) OR LOWER(r.opportunityType) LIKE LOWER(CONCAT('%', :location, '%'))) " +
            "ORDER BY r.postedAt DESC NULLS LAST, r.createdAt DESC")

@@ -34,7 +34,9 @@ public class WorkforceRequirementRequest {
     private RequirementStatus status;
 
     private com.talenthive.model.HiringType hiringType;
-
+    private com.talenthive.model.PostingTarget postingTarget;
+    private String clientCompanyName;
+    private Long sourceRequirementId;
     private String externalApplyUrl;
 
     public WorkforceRequirementRequest() {
@@ -122,5 +124,29 @@ public class WorkforceRequirementRequest {
 
     public void setExternalApplyUrl(String externalApplyUrl) {
         this.externalApplyUrl = externalApplyUrl;
+    }
+
+    public com.talenthive.model.PostingTarget getPostingTarget() {
+        return postingTarget;
+    }
+
+    public void setPostingTarget(com.talenthive.model.PostingTarget postingTarget) {
+        this.postingTarget = postingTarget;
+    }
+
+    public String getClientCompanyName() {
+        return clientCompanyName;
+    }
+
+    public void setClientCompanyName(String clientCompanyName) {
+        this.clientCompanyName = clientCompanyName;
+    }
+
+    public Long getSourceRequirementId() {
+        return sourceRequirementId;
+    }
+
+    public void setSourceRequirementId(Long sourceRequirementId) {
+        this.sourceRequirementId = sourceRequirementId;
     }
 }

@@ -48,6 +48,9 @@ class CandidateProfileControllerTest {
     private CandidateProfileRepository candidateProfileRepository;
 
     @Autowired
+    private com.talenthive.TestDatabaseCleaner cleaner;
+
+    @Autowired
     private DataInitializer dataInitializer;
 
     private String candidateToken;
@@ -60,8 +63,7 @@ class CandidateProfileControllerTest {
                 .apply(springSecurity())
                 .build();
 
-        candidateProfileRepository.deleteAll();
-        userRepository.deleteAll();
+        cleaner.clean();
 
         // Register Candidate
         RegisterRequest candReg = new RegisterRequest(
@@ -90,7 +92,7 @@ class CandidateProfileControllerTest {
 
     @AfterAll
     void tearDownAll() {
-        candidateProfileRepository.deleteAll();
+        cleaner.clean();
         dataInitializer.run();
     }
 

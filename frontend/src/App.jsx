@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { LoginPage } from './pages/LoginPage';
@@ -10,9 +10,36 @@ import { JobFeedPage } from './pages/JobFeedPage';
 import { ApplicationTrackerPage } from './pages/ApplicationTrackerPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
+// Whitelist permitted views per role to prevent unauthorized views & 403 API calls
+const sanitizeViewForRole = (view, role) => {
+  if (!view || view === 'dashboard') return 'dashboard';
+  if (view === 'job-feed') return 'job-feed';
+
+  if (role === 'CANDIDATE') {
+    if (['candidate-profile', 'applications'].includes(view)) return view;
+    return 'dashboard';
+  }
+
+  if (role === 'EMPLOYER') {
+    if (['company-profile', 'workforce-requirements'].includes(view)) return view;
+    return 'dashboard';
+  }
+
+  if (role === 'ADMIN') {
+    return view; // Admin has access to all views
+  }
+
+  return 'dashboard';
+};
+
 const AppContent = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const [currentView, setCurrentView] = useState('dashboard');
+
+  // Reset to dashboard whenever user or user role changes (e.g. login, logout, role switch)
+  useEffect(() => {
+    setCurrentView('dashboard');
+  }, [user?.id, user?.role, isAuthenticated]);
 
   if (isLoading) {
     return (
@@ -35,42 +62,45 @@ const AppContent = () => {
     return <LoginPage />;
   }
 
+  // Active view guaranteed to be permitted for current role
+  const activeView = sanitizeViewForRole(currentView, user?.role);
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-canvas)' }}>
       <Navbar
-        currentView={currentView}
-        onNavigate={(view) => setCurrentView(view)}
+        currentView={activeView}
+        onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))}
         onNavigateHome={() => setCurrentView('dashboard')}
       />
       <main style={{ flex: 1 }}>
-        {currentView === 'candidate-profile' ? (
+        {activeView === 'candidate-profile' ? (
           <CandidateProfilePage onNavigateBack={() => setCurrentView('dashboard')} />
-        ) : currentView === 'company-profile' ? (
+        ) : activeView === 'company-profile' ? (
           <CompanyProfilePage
             onNavigateBack={() => setCurrentView('dashboard')}
             onNavigateToRequirements={() => setCurrentView('workforce-requirements')}
           />
-        ) : currentView === 'workforce-requirements' ? (
+        ) : activeView === 'workforce-requirements' ? (
           <WorkforceRequirementsPage
             onNavigateBack={() => setCurrentView('dashboard')}
             onNavigateToCompanyProfile={() => setCurrentView('company-profile')}
           />
-        ) : currentView === 'job-feed' ? (
+        ) : activeView === 'job-feed' ? (
           <JobFeedPage
             onNavigateToProfile={() => setCurrentView('candidate-profile')}
             onNavigateToApplications={() => setCurrentView('applications')}
           />
-        ) : currentView === 'applications' ? (
+        ) : activeView === 'applications' ? (
           <ApplicationTrackerPage
             onNavigateBack={() => setCurrentView('dashboard')}
             onNavigateToJobFeed={() => setCurrentView('job-feed')}
           />
-        ) : currentView === 'admin' ? (
+        ) : activeView === 'admin' ? (
           <AdminDashboardPage
             onNavigateBack={() => setCurrentView('dashboard')}
           />
         ) : (
-          <DashboardPage onNavigate={setCurrentView} />
+          <DashboardPage onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))} />
         )}
       </main>
     </div>

@@ -48,6 +48,16 @@ public class WorkforceRequirement {
     @Column(name = "hiring_type", length = 35)
     private HiringType hiringType = HiringType.HIRE_WITH_TALENTHIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "posting_target", length = 35)
+    private PostingTarget postingTarget = PostingTarget.DIRECT_CANDIDATES;
+
+    @Column(name = "client_company_name", length = 150)
+    private String clientCompanyName;
+
+    @Column(name = "source_requirement_id")
+    private Long sourceRequirementId;
+
     @Column(name = "external_apply_url", length = 500)
     private String externalApplyUrl;
 
@@ -257,5 +267,29 @@ public class WorkforceRequirement {
 
     public void setModerationNotes(String moderationNotes) {
         this.moderationNotes = moderationNotes;
+    }
+
+    public PostingTarget getPostingTarget() {
+        return postingTarget;
+    }
+
+    public void setPostingTarget(PostingTarget postingTarget) {
+        this.postingTarget = postingTarget;
+    }
+
+    public String getClientCompanyName() {
+        return clientCompanyName;
+    }
+
+    public void setClientCompanyName(String clientCompanyName) {
+        this.clientCompanyName = clientCompanyName;
+    }
+
+    public Long getSourceRequirementId() {
+        return sourceRequirementId;
+    }
+
+    public void setSourceRequirementId(Long sourceRequirementId) {
+        this.sourceRequirementId = sourceRequirementId;
     }
 }

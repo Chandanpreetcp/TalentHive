@@ -49,6 +49,11 @@ export const adminApi = {
     return response.data;
   },
 
+  createTalentHiveRequirement: async (id) => {
+    const response = await axios.post(`${API_BASE_URL}/jobs/${id}/create-talenthive-requirement`, {}, getAuthHeaders());
+    return response.data;
+  },
+
   // User Management
   getUsers: async ({ role = '', status = '', query = '' } = {}) => {
     const params = {};

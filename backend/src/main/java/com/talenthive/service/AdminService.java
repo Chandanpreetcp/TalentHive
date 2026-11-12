@@ -22,6 +22,8 @@ public interface AdminService {
 
     WorkforceRequirementResponse moderateJob(Long jobId, String adminEmail, JobModerationRequest request);
 
+    WorkforceRequirementResponse createTalentHiveRequirementFromEmployerRequest(Long sourceJobId, String adminEmail);
+
     List<UserSummaryResponse> getUsers(String role, String status, String query);
 
     UserSummaryResponse updateUserStatus(Long userId, String adminEmail, UserStatusUpdateRequest request);

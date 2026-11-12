@@ -280,8 +280,9 @@ public class DataInitializer implements CommandLineRunner {
                                 "Join the team designing the global financial engine powering hundreds of billions in transaction volume.\n\nKey Responsibilities:\n• Build fault-tolerant distributed transaction primitives with zero data loss guarantees.\n• Scale low-latency storage layers and multi-region replication protocols.\n• Drive architectural decisions across payment rail interfaces.\n\nQualifications:\n• 7+ years building high-throughput distributed systems in Java, Go, or C++.\n• Deep expertise in database internals, consensus protocols, and reliability engineering.",
                                 RequirementStatus.POSTED,
                                 0,
-                                HiringType.HIRE_WITH_TALENTHIVE,
-                                null
+                                HiringType.DIRECT_HIRING,
+                                "https://stripe.com/jobs/staff-infra",
+                                PostingTarget.DIRECT_CANDIDATES
                         ),
                         new JobSeed(
                                 "Senior Payments Platform Architect",
@@ -292,8 +293,9 @@ public class DataInitializer implements CommandLineRunner {
                                 "Architect modern payment gateway integrations across APAC and EMEA corridors.\n\nKey Responsibilities:\n• Define unified developer APIs and resilient webhook delivery subsystems.\n• Partner with banking partners and regulatory bodies on secure ledgering.\n• Mentor senior engineers on distributed consistency patterns.\n\nQualifications:\n• 5+ years building payment systems, banking integrations, or mission-critical APIs.",
                                 RequirementStatus.POSTED,
                                 2,
-                                HiringType.RECRUITER_LED,
-                                null
+                                HiringType.HIRE_WITH_TALENTHIVE,
+                                null,
+                                PostingTarget.DIRECT_CANDIDATES
                         )
                 )
         );
@@ -413,7 +415,8 @@ public class DataInitializer implements CommandLineRunner {
                                 RequirementStatus.POSTED,
                                 1,
                                 HiringType.HIRE_WITH_TALENTHIVE,
-                                null
+                                null,
+                                PostingTarget.FOR_TALENTHIVE
                         ),
                         new JobSeed(
                                 "Lead UI/UX Product Designer",
@@ -425,7 +428,8 @@ public class DataInitializer implements CommandLineRunner {
                                 RequirementStatus.POSTED,
                                 3,
                                 HiringType.HIRE_WITH_TALENTHIVE,
-                                null
+                                null,
+                                PostingTarget.BOTH
                         )
                 )
         );
@@ -520,6 +524,9 @@ public class DataInitializer implements CommandLineRunner {
                 req.setPostedAt(Instant.now().minusSeconds(js.daysAgo * 86400L));
                 if (js.hiringType != null) {
                     req.setHiringType(js.hiringType);
+                }
+                if (js.postingTarget != null) {
+                    req.setPostingTarget(js.postingTarget);
                 }
                 if (js.externalApplyUrl != null) {
                     req.setExternalApplyUrl(js.externalApplyUrl);
@@ -666,8 +673,9 @@ public class DataInitializer implements CommandLineRunner {
         int daysAgo;
         HiringType hiringType;
         String externalApplyUrl;
+        PostingTarget postingTarget;
 
-        JobSeed(String title, String jobType, String department, String designation, int openings, String description, RequirementStatus status, int daysAgo, HiringType hiringType, String externalApplyUrl) {
+        JobSeed(String title, String jobType, String department, String designation, int openings, String description, RequirementStatus status, int daysAgo, HiringType hiringType, String externalApplyUrl, PostingTarget postingTarget) {
             this.title = title;
             this.jobType = jobType;
             this.department = department;
@@ -678,6 +686,11 @@ public class DataInitializer implements CommandLineRunner {
             this.daysAgo = daysAgo;
             this.hiringType = hiringType != null ? hiringType : HiringType.HIRE_WITH_TALENTHIVE;
             this.externalApplyUrl = externalApplyUrl;
+            this.postingTarget = postingTarget != null ? postingTarget : PostingTarget.BOTH;
+        }
+
+        JobSeed(String title, String jobType, String department, String designation, int openings, String description, RequirementStatus status, int daysAgo, HiringType hiringType, String externalApplyUrl) {
+            this(title, jobType, department, designation, openings, description, status, daysAgo, hiringType, externalApplyUrl, PostingTarget.BOTH);
         }
 
         JobSeed(String title, String jobType, String department, String designation, int openings, String description, RequirementStatus status, int daysAgo) {

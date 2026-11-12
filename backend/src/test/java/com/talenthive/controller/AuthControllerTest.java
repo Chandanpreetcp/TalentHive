@@ -40,6 +40,9 @@ class AuthControllerTest {
     private UserRepository userRepository;
 
     @Autowired
+    private com.talenthive.TestDatabaseCleaner cleaner;
+
+    @Autowired
     private DataInitializer dataInitializer;
 
     @BeforeEach
@@ -48,7 +51,7 @@ class AuthControllerTest {
                 .webAppContextSetup(context)
                 .apply(springSecurity())
                 .build();
-        userRepository.deleteAll();
+        cleaner.clean();
     }
 
     @AfterAll

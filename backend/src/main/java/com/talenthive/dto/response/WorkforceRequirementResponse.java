@@ -20,7 +20,11 @@ public class WorkforceRequirementResponse {
     private String jobDescription;
     private RequirementStatus status;
     private com.talenthive.model.HiringType hiringType;
+    private com.talenthive.model.PostingTarget postingTarget;
+    private String clientCompanyName;
+    private Long sourceRequirementId;
     private String externalApplyUrl;
+    private Boolean postedByAdmin;
     private String moderationStatus;
     private String moderationNotes;
     private boolean deleted;
@@ -40,6 +44,14 @@ public class WorkforceRequirementResponse {
             response.setCompanyName(entity.getCompanyProfile().getCompanyName());
             response.setCompanyLogoUrl(entity.getCompanyProfile().getLogoUrl());
             response.setCompanyLocation(entity.getCompanyProfile().getOfficeLocation());
+            boolean isAdmin = false;
+            if (entity.getCompanyProfile().getEmployer() != null && entity.getCompanyProfile().getEmployer().getRole() != null) {
+                isAdmin = entity.getCompanyProfile().getEmployer().getRole() == com.talenthive.model.Role.ADMIN;
+            }
+            if (!isAdmin && entity.getCompanyProfile().getCompanyName() != null) {
+                isAdmin = "TalentHive".equalsIgnoreCase(entity.getCompanyProfile().getCompanyName().trim());
+            }
+            response.setPostedByAdmin(isAdmin);
         }
         response.setTitle(entity.getTitle());
         response.setOpportunityType(entity.getOpportunityType());
@@ -49,6 +61,9 @@ public class WorkforceRequirementResponse {
         response.setJobDescription(entity.getJobDescription());
         response.setStatus(entity.getStatus());
         response.setHiringType(entity.getHiringType());
+        response.setPostingTarget(entity.getPostingTarget());
+        response.setClientCompanyName(entity.getClientCompanyName());
+        response.setSourceRequirementId(entity.getSourceRequirementId());
         response.setExternalApplyUrl(entity.getExternalApplyUrl());
         response.setModerationStatus(entity.getModerationStatus());
         response.setModerationNotes(entity.getModerationNotes());
@@ -212,6 +227,14 @@ public class WorkforceRequirementResponse {
         this.externalApplyUrl = externalApplyUrl;
     }
 
+    public Boolean getPostedByAdmin() {
+        return postedByAdmin;
+    }
+
+    public void setPostedByAdmin(Boolean postedByAdmin) {
+        this.postedByAdmin = postedByAdmin;
+    }
+
     public String getModerationStatus() {
         return moderationStatus;
     }
@@ -226,5 +249,29 @@ public class WorkforceRequirementResponse {
 
     public void setModerationNotes(String moderationNotes) {
         this.moderationNotes = moderationNotes;
+    }
+
+    public com.talenthive.model.PostingTarget getPostingTarget() {
+        return postingTarget;
+    }
+
+    public void setPostingTarget(com.talenthive.model.PostingTarget postingTarget) {
+        this.postingTarget = postingTarget;
+    }
+
+    public String getClientCompanyName() {
+        return clientCompanyName;
+    }
+
+    public void setClientCompanyName(String clientCompanyName) {
+        this.clientCompanyName = clientCompanyName;
+    }
+
+    public Long getSourceRequirementId() {
+        return sourceRequirementId;
+    }
+
+    public void setSourceRequirementId(Long sourceRequirementId) {
+        this.sourceRequirementId = sourceRequirementId;
     }
 }

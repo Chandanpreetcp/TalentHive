@@ -12,6 +12,7 @@ import {
 
 const FILTER_PILLS = [
   { id: 'all', label: 'All Opportunities' },
+  { id: 'talenthive-official', label: '⚡ From TalentHive' },
   { id: 'talenthive', label: 'Thru TalentHive' },
   { id: 'direct', label: 'Direct Apply' },
   { id: 'saved', label: 'Saved Jobs' },
@@ -199,6 +200,13 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
   // Filter jobs by active quick-filter chip
   const filteredJobs = jobs.filter((job) => {
     if (activeFilter === 'all') return true;
+    if (activeFilter === 'talenthive-official') {
+      return Boolean(
+        job.postedByAdmin ||
+        job.companyName?.trim()?.toLowerCase() === 'talenthive' ||
+        job.companyName?.trim()?.toLowerCase() === 'talenthive official'
+      );
+    }
     if (activeFilter === 'talenthive') {
       return !job.hiringType || job.hiringType === 'THRU_TALENTHIVE' || job.hiringType === 'HIRE_WITH_TALENTHIVE' || job.hiringType === 'RECRUITER_LED';
     }
@@ -454,6 +462,13 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
               const isSelected = selectedJob?.id === job.id;
               const isSaved = savedJobs.has(job.id);
               const isApplied = appliedJobs.has(job.id);
+              const isThruTalentHive = Boolean(
+                job.postedByAdmin ||
+                job.companyName?.trim()?.toLowerCase() === 'talenthive' ||
+                job.companyName?.trim()?.toLowerCase() === 'talenthive official' ||
+                job.hiringType === 'THRU_TALENTHIVE' ||
+                job.hiringType === 'HIRE_WITH_TALENTHIVE'
+              );
 
               return (
                 <div
@@ -486,7 +501,35 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                           Actively Recruiting
                         </span>
 
-                        {(job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
+                        {Boolean(job.postedByAdmin || job.companyName?.trim()?.toLowerCase() === 'talenthive' || job.companyName?.trim()?.toLowerCase() === 'talenthive official') ? (
+                          <>
+                            <span style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 800,
+                              padding: '2px 8px',
+                              borderRadius: 'var(--radius-full)',
+                              background: 'var(--primary-black)',
+                              color: '#ffffff',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}>
+                              <Sparkles size={11} color="#facc15" />
+                              TalentHive Official
+                            </span>
+                            <span style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: 'var(--radius-full)',
+                              background: '#eff6ff',
+                              color: '#1d4ed8',
+                              border: '1px solid #bfdbfe',
+                            }}>
+                              Direct on Platform
+                            </span>
+                          </>
+                        ) : (job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
                           <span style={{
                             fontSize: '0.68rem',
                             fontWeight: 700,
@@ -537,8 +580,15 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                         {job.title}
                       </h3>
 
-                      <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                        {job.companyName}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        <span style={{ fontWeight: 700, color: isThruTalentHive ? 'var(--primary-black)' : 'var(--text-secondary)' }}>
+                          {isThruTalentHive ? 'TalentHive' : (job.companyName || 'Verified Employer')}
+                        </span>
+                        {isThruTalentHive && job.clientCompanyName && (
+                          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                            (for {job.clientCompanyName})
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -675,7 +725,35 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     Verified Opportunity
                   </span>
 
-                  {(selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
+                  {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official') ? (
+                    <>
+                      <span style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        padding: '3px 10px',
+                        borderRadius: 'var(--radius-full)',
+                        background: 'var(--primary-black)',
+                        color: '#ffffff',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}>
+                        <Sparkles size={12} color="#facc15" />
+                        TalentHive Official Listing
+                      </span>
+                      <span style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        padding: '3px 10px',
+                        borderRadius: 'var(--radius-full)',
+                        background: '#eff6ff',
+                        color: '#1d4ed8',
+                        border: '1px solid #bfdbfe',
+                      }}>
+                        Direct on Platform • 1-Click Apply
+                      </span>
+                    </>
+                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
                     <span style={{
                       fontSize: '0.72rem',
                       fontWeight: 700,
@@ -727,8 +805,41 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                   marginBottom: '16px',
                 }}>
                   <Building2 size={18} />
-                  <span>{selectedJob.companyName}</span>
+                  <span>
+                    {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official' || selectedJob.hiringType === 'THRU_TALENTHIVE' || selectedJob.hiringType === 'HIRE_WITH_TALENTHIVE')
+                      ? 'TalentHive'
+                      : (selectedJob.companyName || 'Verified Employer')}
+                    {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official' || selectedJob.hiringType === 'THRU_TALENTHIVE' || selectedJob.hiringType === 'HIRE_WITH_TALENTHIVE') && selectedJob.clientCompanyName && (
+                      <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginLeft: '6px' }}>
+                        (for {selectedJob.clientCompanyName})
+                      </span>
+                    )}
+                  </span>
                 </div>
+
+                {/* TalentHive Official Listing Notice Card */}
+                {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official') && (
+                  <div style={{
+                    padding: '14px 18px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-canvas)',
+                    border: '1.5px solid var(--primary-black)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                    marginBottom: '18px',
+                  }}>
+                    <ShieldCheck size={20} color="var(--primary-black)" style={{ marginTop: '2px', flexShrink: 0 }} />
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--primary-black)', marginBottom: '2px' }}>
+                        Direct Requisition from TalentHive
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                        This position is posted directly by the TalentHive administration team. Applications submitted here are received and reviewed directly on TalentHive with priority status updates.
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* State Sync: If Already Applied, show prominent status banner */}
                 {appliedJobs.has(selectedJob.id) && (
@@ -823,7 +934,11 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                       }}
                     >
                       <Send size={15} />
-                      <span>Apply on TalentHive</span>
+                      <span>
+                        {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official')
+                          ? 'Apply on TalentHive (Direct)'
+                          : 'Apply on TalentHive'}
+                      </span>
                     </button>
                   )}
 

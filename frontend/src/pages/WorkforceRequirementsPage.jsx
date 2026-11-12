@@ -38,7 +38,8 @@ const INITIAL_FORM = {
   openings: 1,
   jobDescription: '',
   status: 'DRAFT',
-  hiringType: 'THRU_TALENTHIVE',
+  postingTarget: 'DIRECT_CANDIDATES',
+  hiringType: 'DIRECT',
   externalApplyUrl: '',
 };
 
@@ -282,6 +283,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
 
   const openEditModal = (req) => {
     setEditingRequirement(req);
+    const target = req.postingTarget || (req.hiringType === 'DIRECT' || req.hiringType === 'DIRECT_HIRING' ? 'DIRECT_CANDIDATES' : 'FOR_TALENTHIVE');
     setFormData({
       title: req.title || '',
       opportunityType: req.opportunityType || 'Full-time',
@@ -290,7 +292,8 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       openings: req.openings || 1,
       jobDescription: req.jobDescription || '',
       status: req.status || 'DRAFT',
-      hiringType: req.hiringType || 'THRU_TALENTHIVE',
+      postingTarget: target,
+      hiringType: target === 'DIRECT_CANDIDATES' ? 'DIRECT' : 'THRU_TALENTHIVE',
       externalApplyUrl: req.externalApplyUrl || ''
     });
     setFormErrors({});
@@ -331,7 +334,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       errors.jobDescription = 'Job description is required';
     }
 
-    if ((formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING') && !formData.externalApplyUrl?.trim()) {
+    if (user?.role !== 'ADMIN' && formData.postingTarget !== 'FOR_TALENTHIVE' && (formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING') && !formData.externalApplyUrl?.trim()) {
       errors.externalApplyUrl = 'External application URL is required for Direct Hiring';
     }
 
@@ -350,11 +353,12 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
     // 2. Ensure company profile exists (or auto-provision basic profile so posting is never blocked)
     if (!companyProfile) {
       try {
+        const isAdmin = user?.role === 'ADMIN';
         const defaultCompany = {
-          companyName: user?.firstName ? `${user.firstName}'s Enterprise` : 'My Organization',
-          industry: 'Technology & Services',
-          companySize: '11-50 employees',
-          aboutUs: 'Innovative organization hiring top talent on TalentHive.',
+          companyName: isAdmin ? 'TalentHive' : (user?.firstName ? `${user.firstName}'s Enterprise` : 'My Organization'),
+          industry: isAdmin ? 'Technology & Human Capital' : 'Technology & Services',
+          companySize: isAdmin ? '1000+ employees' : '11-50 employees',
+          aboutUs: isAdmin ? 'Official TalentHive platform operations and verified requisitions.' : 'Innovative organization hiring top talent on TalentHive.',
           officeLocation: 'Remote',
           website: 'https://talenthive.com',
           contactEmail: user?.email || 'careers@company.com'
@@ -368,14 +372,26 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       }
     }
 
+    const isAdmin = user?.role === 'ADMIN';
     setSubmitting(true);
+    const target = isAdmin
+      ? 'DIRECT_CANDIDATES'
+      : (formData.postingTarget || 'DIRECT_CANDIDATES');
+
+    const hiringType = isAdmin
+      ? 'HIRE_WITH_TALENTHIVE'
+      : (target === 'FOR_TALENTHIVE'
+          ? 'THRU_TALENTHIVE'
+          : ((formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING')
+              ? 'DIRECT_HIRING'
+              : 'HIRE_WITH_TALENTHIVE'));
+
     const payload = {
       ...formData,
       jobRole: formData.jobRole?.trim() || formData.title?.trim(),
-      hiringType: (formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING')
-        ? 'DIRECT_HIRING'
-        : 'HIRE_WITH_TALENTHIVE',
-      externalApplyUrl: (formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING')
+      postingTarget: target,
+      hiringType: hiringType,
+      externalApplyUrl: (!isAdmin && target !== 'FOR_TALENTHIVE' && (hiringType === 'DIRECT' || hiringType === 'DIRECT_HIRING'))
         ? formData.externalApplyUrl?.trim()
         : null,
       openings: parseInt(formData.openings, 10) || 1,
@@ -1026,17 +1042,30 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                       {req.openings} {req.openings === 1 ? 'Opening' : 'Openings'}
                     </span>
 
-                    {/* Hiring Method Badge: Direct vs Thru TalentHive */}
+                    {/* Posting Target Badge */}
+                    <span style={{
+                      padding: '3px 10px',
+                      borderRadius: 'var(--radius-full)',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      background: req.postingTarget === 'FOR_TALENTHIVE' ? '#f5f3ff' : '#eff6ff',
+                      color: req.postingTarget === 'FOR_TALENTHIVE' ? '#6d28d9' : '#1d4ed8',
+                      border: '1px solid var(--border-light)'
+                    }}>
+                      {req.postingTarget === 'FOR_TALENTHIVE' ? '⚡ Thru TalentHive (Talent Team)' : '👥 Direct (Candidate Feed)'}
+                    </span>
+
+                    {/* Application Mode Badge */}
                     <span style={{
                       padding: '3px 10px',
                       borderRadius: 'var(--radius-full)',
                       fontSize: '0.72rem',
                       fontWeight: 700,
-                      background: (req.hiringType === 'DIRECT' || req.hiringType === 'DIRECT_HIRING') ? '#f1f5f9' : '#eff6ff',
-                      color: (req.hiringType === 'DIRECT' || req.hiringType === 'DIRECT_HIRING') ? '#334155' : '#1d4ed8',
+                      background: req.postingTarget === 'FOR_TALENTHIVE' ? '#faf5ff' : '#f8fafc',
+                      color: req.postingTarget === 'FOR_TALENTHIVE' ? '#7e22ce' : '#334155',
                       border: '1px solid var(--border-light)'
                     }}>
-                      {(req.hiringType === 'DIRECT' || req.hiringType === 'DIRECT_HIRING') ? 'Direct Hiring • External ATS' : 'Thru TalentHive'}
+                      {req.postingTarget === 'FOR_TALENTHIVE' ? 'Apply on TalentHive' : 'Apply on Employer Site'}
                     </span>
                   </div>
 
@@ -1479,89 +1508,239 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                 </div>
               </div>
 
-              {/* Two Posting & Application Methods: Thru TalentHive vs Direct */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Application & Hiring Method <span style={{ color: 'var(--accent-red)' }}>*</span>
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
-                  {[
-                    {
-                      id: 'THRU_TALENTHIVE',
-                      title: '1. Thru TalentHive',
-                      badge: 'Native 1-Click Apply',
-                      desc: 'Candidates apply directly through TalentHive with their verified profile and resume. You review, shortlist, interview, and extend offers right in this dashboard.'
-                    },
-                    {
-                      id: 'DIRECT',
-                      title: '2. Direct Hiring',
-                      badge: 'External ATS / Website',
-                      desc: 'Candidates click “Apply on employer site” and are redirected to your company career portal or external ATS (Greenhouse, Lever, Workday, etc.).'
-                    },
-                  ].map((m) => {
-                    const isSelected = (formData.hiringType === m.id) ||
-                      (m.id === 'THRU_TALENTHIVE' && (formData.hiringType === 'HIRE_WITH_TALENTHIVE' || formData.hiringType === 'RECRUITER_LED')) ||
-                      (m.id === 'DIRECT' && formData.hiringType === 'DIRECT_HIRING');
-                    return (
-                      <div
-                        key={m.id}
-                        onClick={() => setFormData({ ...formData, hiringType: m.id })}
-                        style={{
-                          padding: '14px 16px',
-                          borderRadius: 'var(--radius-sm)',
-                          border: isSelected ? '2px solid var(--primary-black)' : '1px solid var(--border-light)',
-                          background: isSelected ? '#ffffff' : 'var(--bg-canvas)',
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease',
-                          boxShadow: isSelected ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                          <span style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--primary-black)' }}>{m.title}</span>
-                          <span style={{
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-full)',
-                            background: isSelected ? 'var(--primary-black)' : 'var(--border-light)',
-                            color: isSelected ? '#ffffff' : 'var(--text-secondary)'
-                          }}>
-                            {m.badge}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>{m.desc}</div>
-                      </div>
-                    );
-                  })}
+              {/* Application & Hiring Method: Admin posts directly for TalentHive, Employers choose between Thru TalentHive vs Direct */}
+              {user?.role === 'ADMIN' ? (
+                <div style={{
+                  padding: '16px 20px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-canvas)',
+                  border: '1.5px solid var(--primary-black)',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '14px',
+                }}>
+                  <div style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background: 'var(--primary-black)',
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    marginTop: '2px',
+                  }}>
+                    <ShieldCheck size={20} />
+                  </div>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-black)' }}>
+                        Official TalentHive Managed Requirement
+                      </span>
+                      <span style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 800,
+                        padding: '2px 8px',
+                        borderRadius: 'var(--radius-full)',
+                        background: 'var(--primary-black)',
+                        color: '#ffffff',
+                      }}>
+                        Direct on Platform
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      As an Administrator, requirements are published directly as official TalentHive openings. Candidates apply natively through TalentHive with their profile and resume, and applications are tracked and reviewed directly on the platform.
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  {/* Employer 2-Option Posting Destination Selector */}
+                  <div>
+                    <div style={{ marginBottom: '8px' }}>
+                      <label style={{ display: 'block', fontSize: '0.88rem', fontWeight: 800, color: 'var(--primary-black)' }}>
+                        Choose Hiring & Posting Option <span style={{ color: 'var(--accent-red)' }}>*</span>
+                      </label>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        Select how this opening will be published and where candidates will apply.
+                      </span>
+                    </div>
 
-              {(formData.hiringType === 'DIRECT' || formData.hiringType === 'DIRECT_HIRING') && (
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px' }}>
-                    External Application URL (ATS / Careers Page) <span style={{ color: 'var(--accent-red)' }}>*</span>
-                  </label>
-                  <input
-                    type="url"
-                    placeholder="https://company.greenhouse.io/jobs/12345 or https://company.com/careers"
-                    value={formData.externalApplyUrl || ''}
-                    onChange={(e) => setFormData({ ...formData, externalApplyUrl: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 14px',
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+                      {[
+                        {
+                          id: 'DIRECT_CANDIDATES',
+                          title: '1. Direct Hiring (To Candidates)',
+                          subtitle: 'Post directly to Candidate Job Feed',
+                          badge: '👥 Public Job Feed',
+                          badgeBg: '#eff6ff',
+                          badgeColor: '#1d4ed8',
+                          cta: '“Apply on employer site”',
+                          bullets: [
+                            'Published directly to candidate search feeds under your company name',
+                            'Candidates apply directly on your external careers website or ATS',
+                            'Your internal team owns and manages the hiring process',
+                          ]
+                        },
+                        {
+                          id: 'FOR_TALENTHIVE',
+                          title: '2. Hire Thru TalentHive (To TalentHive)',
+                          subtitle: 'TalentHive Managed Recruitment',
+                          badge: '⚡ TalentHive Managed',
+                          badgeBg: '#f5f3ff',
+                          badgeColor: '#6d28d9',
+                          cta: '“Apply on TalentHive” (1-Click)',
+                          bullets: [
+                            'Submitted directly to TalentHive talent operations in Admin Queue',
+                            'TalentHive verifies the position and assists with sourcing & screening',
+                            'Candidates apply natively on TalentHive with verified profile & resume',
+                          ]
+                        },
+                      ].map((m) => {
+                        const isSelected = (formData.postingTarget === m.id) ||
+                          (!formData.postingTarget && m.id === 'DIRECT_CANDIDATES');
+                        return (
+                          <div
+                            key={m.id}
+                            onClick={() => {
+                              if (m.id === 'DIRECT_CANDIDATES') {
+                                setFormData({
+                                  ...formData,
+                                  postingTarget: 'DIRECT_CANDIDATES',
+                                  hiringType: 'DIRECT'
+                                });
+                              } else {
+                                setFormData({
+                                  ...formData,
+                                  postingTarget: 'FOR_TALENTHIVE',
+                                  hiringType: 'THRU_TALENTHIVE',
+                                  externalApplyUrl: ''
+                                });
+                              }
+                            }}
+                            style={{
+                              padding: '16px 18px',
+                              borderRadius: 'var(--radius-md)',
+                              border: isSelected ? '2px solid var(--primary-black)' : '1px solid var(--border-light)',
+                              background: isSelected ? '#ffffff' : 'var(--bg-canvas)',
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease',
+                              boxShadow: isSelected ? '0 4px 14px rgba(0,0,0,0.08)' : 'none',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'space-between',
+                            }}
+                          >
+                            <div>
+                              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px', gap: '8px' }}>
+                                <div>
+                                  <div style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-black)' }}>
+                                    {m.title}
+                                  </div>
+                                  <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-secondary)', marginTop: '2px' }}>
+                                    {m.subtitle}
+                                  </div>
+                                </div>
+                                <span style={{
+                                  fontSize: '0.68rem',
+                                  fontWeight: 800,
+                                  padding: '3px 8px',
+                                  borderRadius: 'var(--radius-full)',
+                                  background: isSelected ? 'var(--primary-black)' : m.badgeBg,
+                                  color: isSelected ? '#ffffff' : m.badgeColor,
+                                  whiteSpace: 'nowrap',
+                                }}>
+                                  {m.badge}
+                                </span>
+                              </div>
+
+                              <ul style={{ margin: '10px 0 12px 18px', padding: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                                {m.bullets.map((b, idx) => (
+                                  <li key={idx} style={{ marginBottom: '3px' }}>{b}</li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div style={{
+                              padding: '6px 10px',
+                              borderRadius: 'var(--radius-sm)',
+                              background: isSelected ? '#f8fafc' : '#ffffff',
+                              border: '1px solid var(--border-light)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              fontSize: '0.73rem',
+                              marginTop: '6px'
+                            }}>
+                              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Candidate CTA:</span>
+                              <span style={{ fontWeight: 800, color: 'var(--primary-black)' }}>{m.cta}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {formData.postingTarget === 'FOR_TALENTHIVE' ? (
+                    <div style={{
+                      padding: '14px 18px',
                       borderRadius: 'var(--radius-sm)',
-                      border: `1.5px solid ${formErrors.externalApplyUrl ? 'var(--accent-red)' : 'var(--border-strong)'}`,
-                      fontSize: '0.88rem',
-                      outline: 'none',
-                      background: 'var(--bg-canvas)'
-                    }}
-                  />
-                  {formErrors.externalApplyUrl && (
-                    <span style={{ fontSize: '0.75rem', color: 'var(--accent-red)', marginTop: '4px', display: 'block' }}>
-                      {formErrors.externalApplyUrl}
-                    </span>
+                      background: '#f5f3ff',
+                      border: '1.5px solid #ddd6fe',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '12px',
+                      fontSize: '0.82rem',
+                      color: '#4c1d95',
+                      lineHeight: 1.5
+                    }}>
+                      <Sparkles size={20} color="#7c3aed" style={{ flexShrink: 0, marginTop: '2px' }} />
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#5b21b6', marginBottom: '3px' }}>
+                          ⚡ TalentHive Managed Recruitment
+                        </div>
+                        <div>
+                          No external application link needed. This requirement is sent to the TalentHive recruitment team. TalentHive reviews the criteria, assists in sourcing qualified candidates, and publishes an official TalentHive requisition where candidates 1-click apply directly on the platform.
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{
+                      padding: '14px 16px',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-canvas)',
+                      border: '1px solid var(--border-light)',
+                    }}>
+                      <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: 'var(--primary-black)', marginBottom: '3px' }}>
+                        External Application URL (Your Careers Page or ATS) <span style={{ color: 'var(--accent-red)' }}>*</span>
+                      </label>
+                      <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                        Candidates clicking <strong>“Apply on employer site”</strong> on the job feed will be redirected to this link to complete their application.
+                      </span>
+                      <input
+                        type="url"
+                        placeholder="https://company.com/careers/senior-engineer or https://greenhouse.io/..."
+                        value={formData.externalApplyUrl || ''}
+                        onChange={(e) => setFormData({ ...formData, externalApplyUrl: e.target.value })}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: `1.5px solid ${formErrors.externalApplyUrl ? 'var(--accent-red)' : 'var(--border-strong)'}`,
+                          fontSize: '0.84rem',
+                          outline: 'none',
+                          background: '#ffffff'
+                        }}
+                      />
+                      {formErrors.externalApplyUrl && (
+                        <span style={{ fontSize: '0.74rem', color: 'var(--accent-red)', marginTop: '4px', display: 'block', fontWeight: 600 }}>
+                          {formErrors.externalApplyUrl}
+                        </span>
+                      )}
+                    </div>
                   )}
-                </div>
+                </>
               )}
 
               {/* Field 6: Job Description */}

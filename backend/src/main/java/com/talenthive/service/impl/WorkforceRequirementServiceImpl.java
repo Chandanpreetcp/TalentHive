@@ -55,16 +55,21 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
 
         if (profile == null && requireExists) {
             log.info("Company profile missing for employer '{}', auto-provisioning baseline profile", normalizedEmail);
-            String companyName = (employer.getFirstName() != null && !employer.getFirstName().isBlank())
-                    ? employer.getFirstName() + "'s Company"
-                    : "My Enterprise";
+            String companyName = employer.getRole() == Role.ADMIN
+                    ? "TalentHive"
+                    : ((employer.getFirstName() != null && !employer.getFirstName().isBlank())
+                        ? employer.getFirstName() + "'s Company"
+                        : "My Enterprise");
+            String description = employer.getRole() == Role.ADMIN
+                    ? "TalentHive official recruitment and talent operations platform."
+                    : "Forward-thinking organization hiring top talent on TalentHive.";
             profile = new CompanyProfile(
                     employer,
                     companyName,
                     null,
                     "Technology & Business Services",
-                    "11-50 employees",
-                    "Forward-thinking organization hiring top talent on TalentHive.",
+                    employer.getRole() == Role.ADMIN ? "1000+ employees" : "11-50 employees",
+                    description,
                     "Remote / Global",
                     "https://talenthive.com",
                     employer.getEmail(),
@@ -145,11 +150,33 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
                 status
         );
 
-        if (request.getHiringType() != null) {
-            requirement.setHiringType(request.getHiringType());
-        }
-        if (request.getExternalApplyUrl() != null && !request.getExternalApplyUrl().isBlank()) {
-            requirement.setExternalApplyUrl(request.getExternalApplyUrl().trim());
+        if (companyProfile.getEmployer() != null && companyProfile.getEmployer().getRole() == Role.ADMIN) {
+            // Admin requirements are always native TalentHive listings
+            requirement.setHiringType(com.talenthive.model.HiringType.HIRE_WITH_TALENTHIVE);
+            requirement.setPostingTarget(com.talenthive.model.PostingTarget.DIRECT_CANDIDATES);
+            requirement.setExternalApplyUrl(null);
+            if (request.getClientCompanyName() != null && !request.getClientCompanyName().isBlank()) {
+                requirement.setClientCompanyName(request.getClientCompanyName().trim());
+            }
+            if (request.getSourceRequirementId() != null) {
+                requirement.setSourceRequirementId(request.getSourceRequirementId());
+            }
+        } else {
+            if (request.getPostingTarget() != null) {
+                requirement.setPostingTarget(request.getPostingTarget());
+            } else {
+                requirement.setPostingTarget(com.talenthive.model.PostingTarget.DIRECT_CANDIDATES);
+            }
+
+            if (request.getHiringType() != null) {
+                requirement.setHiringType(request.getHiringType());
+            } else if (requirement.getPostingTarget() == com.talenthive.model.PostingTarget.FOR_TALENTHIVE) {
+                requirement.setHiringType(com.talenthive.model.HiringType.THRU_TALENTHIVE);
+            }
+
+            if (request.getExternalApplyUrl() != null && !request.getExternalApplyUrl().isBlank()) {
+                requirement.setExternalApplyUrl(request.getExternalApplyUrl().trim());
+            }
         }
 
         WorkforceRequirement saved = requirementRepository.save(requirement);
@@ -178,11 +205,23 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
         requirement.setOpenings(request.getOpenings());
         requirement.setJobDescription(request.getJobDescription().trim());
 
-        if (request.getHiringType() != null) {
-            requirement.setHiringType(request.getHiringType());
-        }
-        if (request.getExternalApplyUrl() != null) {
-            requirement.setExternalApplyUrl(request.getExternalApplyUrl().trim());
+        if (companyProfile.getEmployer() != null && companyProfile.getEmployer().getRole() == Role.ADMIN) {
+            requirement.setHiringType(com.talenthive.model.HiringType.HIRE_WITH_TALENTHIVE);
+            requirement.setPostingTarget(com.talenthive.model.PostingTarget.DIRECT_CANDIDATES);
+            requirement.setExternalApplyUrl(null);
+            if (request.getClientCompanyName() != null) {
+                requirement.setClientCompanyName(request.getClientCompanyName().trim());
+            }
+        } else {
+            if (request.getPostingTarget() != null) {
+                requirement.setPostingTarget(request.getPostingTarget());
+            }
+            if (request.getHiringType() != null) {
+                requirement.setHiringType(request.getHiringType());
+            }
+            if (request.getExternalApplyUrl() != null) {
+                requirement.setExternalApplyUrl(request.getExternalApplyUrl().trim());
+            }
         }
 
         if (request.getStatus() != null) {
