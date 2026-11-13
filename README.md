@@ -494,5 +494,8 @@ Other private credentials
 
 Use .env.example to document required environment variables without exposing their real values.
 
+
+TalentHive progress tracker
+https://docs.google.com/spreadsheets/d/12Z0OGBS0JeFeda0b2CTNp8uL-hk_idWIIRTYuchEyiI/edit?gid=0#gid=0
 ---
 
