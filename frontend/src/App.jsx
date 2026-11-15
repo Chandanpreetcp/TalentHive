@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { Navbar } from './components/Navbar';
+import { Sidebar } from './components/Sidebar';
+import { TopHeader } from './components/TopHeader';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CompanyProfilePage } from './pages/CompanyProfilePage';
@@ -35,6 +36,7 @@ const sanitizeViewForRole = (view, role) => {
 const AppContent = () => {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Reset to dashboard whenever user or user role changes (e.g. login, logout, role switch)
   useEffect(() => {
@@ -66,43 +68,69 @@ const AppContent = () => {
   const activeView = sanitizeViewForRole(currentView, user?.role);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-canvas)' }}>
-      <Navbar
+    <div style={{
+      display: 'flex',
+      minHeight: '100vh',
+      backgroundColor: 'var(--bg-canvas)',
+      overflow: 'hidden',
+    }}>
+      {/* Professional Collapsible Left Sidebar */}
+      <Sidebar
         currentView={activeView}
         onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))}
-        onNavigateHome={() => setCurrentView('dashboard')}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
-      <main style={{ flex: 1 }}>
-        {activeView === 'candidate-profile' ? (
-          <CandidateProfilePage onNavigateBack={() => setCurrentView('dashboard')} />
-        ) : activeView === 'company-profile' ? (
-          <CompanyProfilePage
-            onNavigateBack={() => setCurrentView('dashboard')}
-            onNavigateToRequirements={() => setCurrentView('workforce-requirements')}
-          />
-        ) : activeView === 'workforce-requirements' ? (
-          <WorkforceRequirementsPage
-            onNavigateBack={() => setCurrentView('dashboard')}
-            onNavigateToCompanyProfile={() => setCurrentView('company-profile')}
-          />
-        ) : activeView === 'job-feed' ? (
-          <JobFeedPage
-            onNavigateToProfile={() => setCurrentView('candidate-profile')}
-            onNavigateToApplications={() => setCurrentView('applications')}
-          />
-        ) : activeView === 'applications' ? (
-          <ApplicationTrackerPage
-            onNavigateBack={() => setCurrentView('dashboard')}
-            onNavigateToJobFeed={() => setCurrentView('job-feed')}
-          />
-        ) : activeView === 'admin' ? (
-          <AdminDashboardPage
-            onNavigateBack={() => setCurrentView('dashboard')}
-          />
-        ) : (
-          <DashboardPage onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))} />
-        )}
-      </main>
+
+      {/* Main Workspace Frame */}
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        minWidth: 0,
+        height: '100vh',
+        overflowY: 'auto',
+      }}>
+        {/* Clean Top Header (No module clutter!) */}
+        <TopHeader
+          currentView={activeView}
+          onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))}
+        />
+
+        {/* View Component */}
+        <main style={{ flex: 1 }}>
+          {activeView === 'candidate-profile' ? (
+            <CandidateProfilePage onNavigateBack={() => setCurrentView('dashboard')} />
+          ) : activeView === 'company-profile' ? (
+            <CompanyProfilePage
+              onNavigateBack={() => setCurrentView('dashboard')}
+              onNavigateToRequirements={() => setCurrentView('workforce-requirements')}
+            />
+          ) : activeView === 'workforce-requirements' ? (
+            <WorkforceRequirementsPage
+              onNavigateBack={() => setCurrentView('dashboard')}
+              onNavigateToCompanyProfile={() => setCurrentView('company-profile')}
+            />
+          ) : activeView === 'job-feed' ? (
+            <JobFeedPage
+              onNavigateToProfile={() => setCurrentView('candidate-profile')}
+              onNavigateToApplications={() => setCurrentView('applications')}
+            />
+          ) : activeView === 'applications' ? (
+            <ApplicationTrackerPage
+              onNavigateBack={() => setCurrentView('dashboard')}
+              onNavigateToJobFeed={() => setCurrentView('job-feed')}
+            />
+          ) : activeView === 'admin' ? (
+            <AdminDashboardPage
+              onNavigateBack={() => setCurrentView('dashboard')}
+              onNavigateToRequirements={() => setCurrentView('workforce-requirements')}
+            />
+          ) : (
+            <DashboardPage onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))} />
+          )}
+        </main>
+      </div>
     </div>
   );
 };

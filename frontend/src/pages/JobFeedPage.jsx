@@ -6,7 +6,7 @@ import { savedJobApi } from '../api/savedJobApi';
 import { resumeApi } from '../api/resumeApi';
 import {
   Search, MapPin, Briefcase, Building2, CheckCircle2,
-  Bookmark, BookmarkCheck, Share2,
+  Bookmark, BookmarkCheck, Share2, Shield, ShieldCheck, Sparkles,
   X, Send, Check, AlertCircle, FileText, UploadCloud, Plus, ExternalLink
 } from 'lucide-react';
 
@@ -23,6 +23,7 @@ const FILTER_PILLS = [
 
 export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) => {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -122,6 +123,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
 
   const handleToggleSaveJob = async (e, jobId) => {
     e.stopPropagation();
+    if (isAdmin) {
+      showToast('Saving jobs is disabled in Admin mode');
+      return;
+    }
     if (!user) {
       showToast('Please sign in to save jobs');
       return;
@@ -145,6 +150,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
   };
 
   const handleOpenApplyModal = (job) => {
+    if (isAdmin) {
+      showToast('Applying to jobs is disabled in Admin mode');
+      return;
+    }
     setApplyModalJob(job);
     setApplyCoverNote('');
     setApplySuccess(false);
@@ -259,6 +268,37 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
         </div>
       )}
 
+      {/* Admin Exploration Mode Banner */}
+      {isAdmin && (
+        <div style={{
+          padding: '12px 18px',
+          borderRadius: 'var(--radius-sm)',
+          background: 'var(--bg-canvas)',
+          border: '1.5px solid var(--border-light)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '20px',
+          flexWrap: 'wrap',
+          gap: '10px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+            <Shield size={18} color="var(--primary-black)" />
+            <span><strong>Admin Exploration Mode:</strong> You are exploring public job listings. Applying, saving bookmarks, and submitting applications are disabled for administrator accounts.</span>
+          </div>
+          <span style={{
+            fontSize: '0.72rem',
+            fontWeight: 800,
+            padding: '3px 10px',
+            borderRadius: 'var(--radius-full)',
+            background: 'var(--primary-black)',
+            color: '#ffffff'
+          }}>
+            VIEW-ONLY PREVIEW
+          </span>
+        </div>
+      )}
+
       {/* Indeed-Style Dual Search Bar Header */}
       <div style={{ marginBottom: '28px' }}>
         <form onSubmit={handleSearchSubmit} style={{
@@ -363,7 +403,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           marginTop: '16px',
         }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {FILTER_PILLS.map((pill) => {
+            {FILTER_PILLS.filter((pill) => !isAdmin || pill.id !== 'saved').map((pill) => {
               const active = activeFilter === pill.id;
               return (
                 <button
@@ -679,7 +719,9 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     borderTop: '1px solid var(--border-subtle)',
                   }}>
                     <span>Posted {job.postedAt ? new Date(job.postedAt).toLocaleDateString() : 'Recently'}</span>
-                    {isApplied ? (
+                    {isAdmin ? (
+                      <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>View Details →</span>
+                    ) : isApplied ? (
                       <span style={{ fontWeight: 700, color: '#15803d' }}>View Application →</span>
                     ) : (job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
                       <span style={{ fontWeight: 700, color: 'var(--primary-black)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
@@ -858,10 +900,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <CheckCircle2 size={18} color="#15803d" />
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#166534' }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#166534' }}>
                           You applied for this position {applicationsMap.get(selectedJob.id)?.appliedAt ? `on ${new Date(applicationsMap.get(selectedJob.id).appliedAt).toLocaleDateString()}` : ''}
                         </div>
-                        <div style={{ fontSize: '0.78rem', color: '#15803d', fontWeight: 600 }}>
+                        <div style={{ fontSize: '0.78rem', color: '#15803d', fontWeight: 500 }}>
                           Current Status: <strong>{applicationsMap.get(selectedJob.id)?.status?.replace(/_/g, ' ') || 'UNDER REVIEW'}</strong>
                         </div>
                       </div>
@@ -879,107 +921,141 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                 )}
 
                 {/* Primary Actions (Indeed-Style Hiring Type CTAs) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                  {appliedJobs.has(selectedJob.id) ? (
-                    <button
-                      disabled
-                      className="btn btn-primary"
-                      style={{
-                        padding: '12px 28px',
-                        fontSize: '0.92rem',
-                        borderRadius: 'var(--radius-full)',
-                        fontWeight: 700,
-                        opacity: 0.75,
-                        cursor: 'default',
-                      }}
-                    >
-                      <Check size={16} />
-                      <span>Application Submitted</span>
-                    </button>
-                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
-                    <button
-                      onClick={() => {
-                        if (selectedJob.externalApplyUrl) {
-                          window.open(selectedJob.externalApplyUrl, '_blank', 'noopener,noreferrer');
-                        } else {
-                          showToast('Direct employer ATS URL not configured');
-                        }
-                      }}
-                      className="btn btn-primary"
-                      style={{
-                        padding: '12px 28px',
-                        fontSize: '0.92rem',
-                        borderRadius: 'var(--radius-full)',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                      }}
-                    >
-                      <span>Apply on employer site</span>
-                      <ExternalLink size={15} />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => handleOpenApplyModal(selectedJob)}
-                      className="btn btn-primary"
-                      style={{
-                        padding: '12px 28px',
-                        fontSize: '0.92rem',
-                        borderRadius: 'var(--radius-full)',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                      }}
-                    >
-                      <Send size={15} />
-                      <span>
-                        {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official')
-                          ? 'Apply on TalentHive (Direct)'
-                          : 'Apply on TalentHive'}
-                      </span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={(e) => handleToggleSaveJob(e, selectedJob.id)}
-                    className="btn btn-secondary"
-                    style={{ padding: '12px 18px', fontSize: '0.9rem' }}
-                  >
-                    {savedJobs.has(selectedJob.id) ? (
-                      <>
-                        <BookmarkCheck size={16} color="var(--primary-black)" />
-                        <span>Saved</span>
-                      </>
-                    ) : (
-                      <>
-                        <Bookmark size={16} />
-                        <span>Save</span>
-                      </>
+                {isAdmin ? (
+                  <div style={{
+                    padding: '14px 18px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-canvas)',
+                    border: '1.5px solid var(--border-light)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '12px',
+                    width: '100%',
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <Shield size={18} color="var(--primary-black)" />
+                      <span><strong>Admin Preview Mode:</strong> Applying and saving are disabled. You can review all details, descriptions, and employer links.</span>
+                    </div>
+                    {selectedJob.externalApplyUrl && (
+                      <a
+                        href={selectedJob.externalApplyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary"
+                        style={{ padding: '7px 14px', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <span>Inspect External ATS Link</span>
+                        <ExternalLink size={13} />
+                      </a>
                     )}
-                  </button>
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      {appliedJobs.has(selectedJob.id) ? (
+                        <button
+                          disabled
+                          className="btn btn-primary"
+                          style={{
+                            padding: '12px 28px',
+                            fontSize: '0.92rem',
+                            borderRadius: 'var(--radius-full)',
+                            fontWeight: 700,
+                            opacity: 0.75,
+                            cursor: 'default',
+                          }}
+                        >
+                          <Check size={16} />
+                          <span>Application Submitted</span>
+                        </button>
+                      ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
+                        <button
+                          onClick={() => {
+                            if (selectedJob.externalApplyUrl) {
+                              window.open(selectedJob.externalApplyUrl, '_blank', 'noopener,noreferrer');
+                            } else {
+                              showToast('Direct employer ATS URL not configured');
+                            }
+                          }}
+                          className="btn btn-primary"
+                          style={{
+                            padding: '12px 28px',
+                            fontSize: '0.92rem',
+                            borderRadius: 'var(--radius-full)',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                          }}
+                        >
+                          <span>Apply on employer site</span>
+                          <ExternalLink size={15} />
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleOpenApplyModal(selectedJob)}
+                          className="btn btn-primary"
+                          style={{
+                            padding: '12px 28px',
+                            fontSize: '0.92rem',
+                            borderRadius: 'var(--radius-full)',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                          }}
+                        >
+                          <Send size={15} />
+                          <span>
+                            {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official')
+                              ? 'Apply on TalentHive (Direct)'
+                              : 'Apply on TalentHive'}
+                          </span>
+                        </button>
+                      )}
 
-                  <button
-                    onClick={() => handleShareJob(selectedJob)}
-                    className="icon-btn"
-                    title="Share opening"
-                    style={{ width: '42px', height: '42px', borderRadius: '50%' }}
-                  >
-                    <Share2 size={16} />
-                  </button>
-                </div>
+                      <button
+                        onClick={(e) => handleToggleSaveJob(e, selectedJob.id)}
+                        className="btn btn-secondary"
+                        style={{ padding: '12px 18px', fontSize: '0.9rem' }}
+                      >
+                        {savedJobs.has(selectedJob.id) ? (
+                          <>
+                            <BookmarkCheck size={16} color="var(--primary-black)" />
+                            <span>Saved</span>
+                          </>
+                        ) : (
+                          <>
+                            <Bookmark size={16} />
+                            <span>Save</span>
+                          </>
+                        )}
+                      </button>
 
-                {/* Subtext explaining hiring model */}
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '10px' }}>
-                  {appliedJobs.has(selectedJob.id) ? (
-                    <span>Your application is currently active. You can track progress or review callbacks in your tracker.</span>
-                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
-                    <span>Direct hiring: Clicking will take you to {selectedJob.companyName}'s official career portal or ATS to complete your application.</span>
-                  ) : (
-                    <span>Thru TalentHive: 1-click application handled completely inside TalentHive with your verified candidate profile and selected resume.</span>
-                  )}
-                </div>
+                      <button
+                        onClick={() => handleShareJob(selectedJob)}
+                        className="icon-btn"
+                        title="Share opening"
+                        style={{ width: '42px', height: '42px', borderRadius: '50%' }}
+                      >
+                        <Share2 size={16} />
+                      </button>
+                    </div>
+
+                    {/* Subtext explaining hiring model */}
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '10px' }}>
+                      {appliedJobs.has(selectedJob.id) ? (
+                        <span>Your application is currently active. You can track progress or review callbacks in your tracker.</span>
+                      ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
+                        <span>Direct hiring: Clicking will take you to {selectedJob.companyName}'s official career portal or ATS to complete your application.</span>
+                      ) : (
+                        <span>Thru TalentHive: 1-click application handled completely inside TalentHive with your verified candidate profile and selected resume.</span>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Highlights Metric Grid */}
@@ -1016,12 +1092,12 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
 
               {/* Full Job Description */}
               <div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '10px', color: 'var(--text-main)' }}>
                   Job Description & Qualifications
                 </h3>
                 <div style={{
-                  fontSize: '0.92rem',
-                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  lineHeight: 1.65,
                   color: 'var(--text-secondary)',
                   whiteSpace: 'pre-line',
                 }}>
@@ -1039,10 +1115,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                 flexDirection: 'column',
                 gap: '8px',
               }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '0.74rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                   Hiring Organization
                 </div>
-                <div style={{ fontSize: '1rem', fontWeight: 800 }}>
+                <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--text-main)' }}>
                   {selectedJob.companyName}
                 </div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
@@ -1055,7 +1131,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
       )}
 
       {/* ================= EASY APPLY MODAL (Indeed-Style 1-Click Profile Submit) ================= */}
-      {applyModalJob && (
+      {!isAdmin && applyModalJob && (
         <div style={{
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
@@ -1076,10 +1152,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                   Thru TalentHive Application
                 </span>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '2px' }}>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 600, marginTop: '2px', color: 'var(--text-main)' }}>
                   Apply to {applyModalJob.companyName}
                 </h2>
               </div>
@@ -1091,7 +1167,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
             {applySuccess ? (
               <div style={{ textAlign: 'center', padding: '36px 12px' }}>
                 <CheckCircle2 size={48} color="var(--accent-green)" style={{ marginBottom: '14px' }} />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '6px' }}>Application Submitted!</h3>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-main)' }}>Application Submitted!</h3>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                   Your verified TalentHive profile and resume were forwarded to {applyModalJob.companyName}'s hiring team.
                 </p>
@@ -1099,7 +1175,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
             ) : (
               <div>
                 <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '18px' }}>
-                  Applying for <strong style={{ color: 'var(--primary-black)' }}>{applyModalJob.title}</strong>
+                  Applying for <strong style={{ color: 'var(--text-main)' }}>{applyModalJob.title}</strong>
                 </p>
 
                 {/* Candidate Info Snapshot */}
@@ -1114,7 +1190,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                   marginBottom: '20px',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)' }}>
                       {user?.firstName} {user?.lastName}
                     </div>
                     {onNavigateToProfile && (
@@ -1213,7 +1289,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                                 {r.isDefault && (
                                   <span style={{
                                     fontSize: '0.65rem',
-                                    fontWeight: 800,
+                                    fontWeight: 600,
                                     padding: '1px 5px',
                                     borderRadius: '3px',
                                     background: '#0c0d11',

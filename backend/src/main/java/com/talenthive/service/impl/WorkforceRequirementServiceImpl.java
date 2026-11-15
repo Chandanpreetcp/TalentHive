@@ -50,11 +50,15 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
             throw new AccessDeniedException("Only employers can manage workforce requirements");
         }
 
-        CompanyProfile profile = companyProfileRepository.findByEmployer(employer)
+        CompanyProfile profile = companyProfileRepository.findByEmployerEmailIgnoreCase(normalizedEmail)
+                .or(() -> companyProfileRepository.findByEmployer(employer))
+                .or(() -> employer.getRole() == Role.ADMIN
+                        ? companyProfileRepository.findAll().stream().filter(cp -> "TalentHive".equalsIgnoreCase(cp.getCompanyName())).findFirst()
+                        : java.util.Optional.empty())
                 .orElse(null);
 
-        if (profile == null && requireExists) {
-            log.info("Company profile missing for employer '{}', auto-provisioning baseline profile", normalizedEmail);
+        if (profile == null && (requireExists || employer.getRole() == Role.ADMIN)) {
+            log.info("Company profile missing for user '{}', auto-provisioning baseline profile", normalizedEmail);
             String companyName = employer.getRole() == Role.ADMIN
                     ? "TalentHive"
                     : ((employer.getFirstName() != null && !employer.getFirstName().isBlank())
@@ -76,7 +80,10 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
                     employer.getPhone()
             );
             profile = companyProfileRepository.save(profile);
-            log.info("Auto-provisioned initial company profile for employer '{}': '{}'", normalizedEmail, companyName);
+            log.info("Auto-provisioned initial company profile for user '{}': '{}'", normalizedEmail, companyName);
+        } else if (profile != null && employer.getRole() == Role.ADMIN && profile.getEmployer() != null && !profile.getEmployer().getId().equals(employer.getId())) {
+            profile.setEmployer(employer);
+            profile = companyProfileRepository.save(profile);
         }
 
         return profile;

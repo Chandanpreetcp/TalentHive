@@ -53,6 +53,9 @@ class WorkforceRequirementControllerTest {
     private com.talenthive.TestDatabaseCleaner cleaner;
 
     @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    @Autowired
     private DataInitializer dataInitializer;
 
     private String employerToken;
@@ -387,5 +390,89 @@ class WorkforceRequirementControllerTest {
         mockMvc.perform(get("/api/employer/requirements")
                 .header("Authorization", "Bearer " + candidateToken))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Admin can create requirement and it defaults to TalentHive direct listing")
+    void testAdminCanCreateRequirement() throws Exception {
+        com.talenthive.model.User admin = new com.talenthive.model.User("admin@talenthive.com", passwordEncoder.encode("Admin@2026!"), "Alex", "Admin", "+919876500001", Role.ADMIN);
+        admin.setStatus(com.talenthive.model.UserStatus.ACTIVE);
+        userRepository.save(admin);
+
+        LoginRequest loginRequest = new LoginRequest("admin@talenthive.com", "Admin@2026!");
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = objectMapper.readTree(loginResult.getResponse().getContentAsString())
+                .path("data").path("token").asText();
+
+        WorkforceRequirementRequest createReq = new WorkforceRequirementRequest(
+                "Platform Reliability Architect",
+                "Full-time",
+                "Infrastructure",
+                "Principal Architect",
+                2,
+                "Lead cloud scale infrastructure.",
+                RequirementStatus.POSTED
+        );
+
+        mockMvc.perform(post("/api/employer/requirements")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.companyName").value("TalentHive"))
+                .andExpect(jsonPath("$.data.postedByAdmin").value(true));
+    }
+
+    @Test
+    @DisplayName("Admin can create TalentHive requirement from employer request via Admin endpoint")
+    void testAdminCreateTalentHiveRequirementFromEmployerRequest() throws Exception {
+        // First employer creates a requirement with FOR_TALENTHIVE
+        WorkforceRequirementRequest empReq = new WorkforceRequirementRequest(
+                "Senior AI Engineer",
+                "Full-time",
+                "AI / ML",
+                "Lead ML Engineer",
+                1,
+                "Build state-of-the-art LLM systems.",
+                RequirementStatus.POSTED
+        );
+        empReq.setPostingTarget(com.talenthive.model.PostingTarget.FOR_TALENTHIVE);
+        empReq.setHiringType(com.talenthive.model.HiringType.THRU_TALENTHIVE);
+
+        MvcResult createRes = mockMvc.perform(post("/api/employer/requirements")
+                .header("Authorization", "Bearer " + employerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(empReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long sourceJobId = objectMapper.readTree(createRes.getResponse().getContentAsString())
+                .path("data").path("id").asLong();
+
+        // Create Admin user and login
+        com.talenthive.model.User admin = new com.talenthive.model.User("admin@talenthive.com", passwordEncoder.encode("Admin@2026!"), "Alex", "Admin", "+919876500001", Role.ADMIN);
+        admin.setStatus(com.talenthive.model.UserStatus.ACTIVE);
+        userRepository.save(admin);
+
+        LoginRequest loginRequest = new LoginRequest("admin@talenthive.com", "Admin@2026!");
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = objectMapper.readTree(loginResult.getResponse().getContentAsString())
+                .path("data").path("token").asText();
+
+        // Admin calls /api/admin/jobs/{id}/create-talenthive-requirement
+        mockMvc.perform(post("/api/admin/jobs/" + sourceJobId + "/create-talenthive-requirement")
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.companyName").value("TalentHive"))
+                .andExpect(jsonPath("$.data.clientCompanyName").value("Chanel Global"))
+                .andExpect(jsonPath("$.data.sourceRequirementId").value(sourceJobId))
+                .andExpect(jsonPath("$.data.postedByAdmin").value(true));
     }
 }

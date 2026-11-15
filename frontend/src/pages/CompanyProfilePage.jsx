@@ -5,7 +5,7 @@ import { workforceRequirementApi } from '../api/workforceRequirementApi';
 import {
   Building2, Globe, Mail, Phone, MapPin, Users,
   ArrowLeft, Edit3, Save, AlertCircle,
-  ExternalLink, Image, Briefcase, Plus, Share2,
+  ExternalLink, Image, Briefcase, Plus,
   CheckCircle2, ChevronRight
 } from 'lucide-react';
 
@@ -35,6 +35,7 @@ const COMPANY_SIZE_OPTIONS = [
 
 export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements }) => {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [profile, setProfile] = useState(null);
   const [openJobs, setOpenJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +44,6 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'jobs'
-  const [copiedLink, setCopiedLink] = useState(false);
 
   const [formData, setFormData] = useState({
     companyName: '',
@@ -103,7 +103,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
 
   const populateFormData = (data) => {
     setFormData({
-      companyName: data.companyName || '',
+      companyName: isAdmin ? 'TalentHive' : (data.companyName || ''),
       logoUrl: data.logoUrl || '',
       industry: data.industry || 'Technology & Software',
       companySize: data.companySize || '51-200 employees (Mid-Sized)',
@@ -125,7 +125,8 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
     setError('');
     setSuccessMessage('');
 
-    if (!formData.companyName.trim()) {
+    const resolvedName = isAdmin ? 'TalentHive' : formData.companyName.trim();
+    if (!resolvedName) {
       setError('Company name is required');
       return;
     }
@@ -137,7 +138,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
     setSaving(true);
     try {
       const payload = {
-        companyName: formData.companyName.trim(),
+        companyName: resolvedName,
         logoUrl: formData.logoUrl.trim() || null,
         industry: formData.industry,
         companySize: formData.companySize,
@@ -151,10 +152,10 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
       let response;
       if (profile && profile.id) {
         response = await companyProfileApi.updateProfile(payload);
-        setSuccessMessage('Company profile updated successfully!');
+        setSuccessMessage(isAdmin ? 'TalentHive platform profile updated successfully!' : 'Company profile updated successfully!');
       } else {
         response = await companyProfileApi.createProfile(payload);
-        setSuccessMessage('Company profile created successfully!');
+        setSuccessMessage(isAdmin ? 'TalentHive platform profile created successfully!' : 'Company profile created successfully!');
       }
 
       if (response && response.data) {
@@ -178,13 +179,6 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
     } else if (onNavigateBack) {
       onNavigateBack();
     }
-  };
-
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    });
   };
 
   if (loading) {
@@ -237,16 +231,6 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            onClick={handleShare}
-            className="btn btn-secondary"
-            style={{ padding: '8px 16px', fontSize: '0.85rem' }}
-            title="Copy public company page link"
-          >
-            <Share2 size={15} />
-            <span>{copiedLink ? 'Link Copied!' : 'Share Company Page'}</span>
-          </button>
-
           {profile && !isEditing && (
             <button
               onClick={() => setIsEditing(true)}
@@ -749,9 +733,23 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
               marginBottom: '20px',
             }}>
               <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" htmlFor="companyName">
-                  Company Name <span style={{ color: 'var(--accent-red)' }}>*</span>
-                </label>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                  <label className="form-label" htmlFor="companyName" style={{ marginBottom: 0 }}>
+                    {isAdmin ? 'Platform Entity Name' : 'Company Name'} <span style={{ color: 'var(--accent-red)' }}>*</span>
+                  </label>
+                  {isAdmin && (
+                    <span style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: 'var(--radius-full)',
+                      background: 'var(--primary-black)',
+                      color: '#ffffff',
+                    }}>
+                      Platform Fixed (TalentHive)
+                    </span>
+                  )}
+                </div>
                 <div className="input-wrapper">
                   <Building2 size={18} className="input-icon" />
                   <input
@@ -760,11 +758,18 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
                     type="text"
                     className="form-input"
                     placeholder="e.g. Acme Innovations Corp"
-                    value={formData.companyName}
+                    value={isAdmin ? 'TalentHive' : formData.companyName}
                     onChange={handleChange}
+                    disabled={isAdmin}
+                    style={isAdmin ? { background: 'var(--bg-canvas)', cursor: 'not-allowed', fontWeight: 700 } : {}}
                     required
                   />
                 </div>
+                {isAdmin && (
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                    The company name for administrator accounts is permanently fixed as <strong>TalentHive</strong>. You can customize the platform logo, overview, support contacts, and location below.
+                  </span>
+                )}
               </div>
 
               <div className="form-group" style={{ marginBottom: 0 }}>

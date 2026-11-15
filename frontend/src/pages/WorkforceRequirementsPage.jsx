@@ -7,7 +7,7 @@ import {
   Briefcase, Plus, Edit3, Trash2, Send, CheckCircle, AlertCircle,
   Building2, Users, FileText, Calendar, ArrowLeft, Clock,
   Sparkles, X, RefreshCw, RotateCcw, Archive, Video,
-  Download, ExternalLink, Eye
+  Download, ExternalLink, Eye, ShieldCheck
 } from 'lucide-react';
 
 const OPPORTUNITY_TYPES = [
@@ -41,6 +41,7 @@ const INITIAL_FORM = {
   postingTarget: 'DIRECT_CANDIDATES',
   hiringType: 'DIRECT',
   externalApplyUrl: '',
+  clientCompanyName: '',
 };
 
 export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyProfile }) => {
@@ -294,7 +295,8 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       status: req.status || 'DRAFT',
       postingTarget: target,
       hiringType: target === 'DIRECT_CANDIDATES' ? 'DIRECT' : 'THRU_TALENTHIVE',
-      externalApplyUrl: req.externalApplyUrl || ''
+      externalApplyUrl: req.externalApplyUrl || '',
+      clientCompanyName: req.clientCompanyName || ''
     });
     setFormErrors({});
     setIsModalOpen(true);
@@ -389,6 +391,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
     const payload = {
       ...formData,
       jobRole: formData.jobRole?.trim() || formData.title?.trim(),
+      clientCompanyName: isAdmin ? (formData.clientCompanyName?.trim() || null) : null,
       postingTarget: target,
       hiringType: hiringType,
       externalApplyUrl: (!isAdmin && target !== 'FOR_TALENTHIVE' && (hiringType === 'DIRECT' || hiringType === 'DIRECT_HIRING'))
@@ -540,7 +543,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           <span>Back to Dashboard</span>
         </button>
 
-        {companyProfile && (
+        {(companyProfile || user?.role === 'ADMIN') && (
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -553,7 +556,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           }}>
             <Building2 size={16} style={{ color: 'var(--primary-black)' }} />
             <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--primary-black)' }}>
-              {companyProfile.companyName}
+              {companyProfile?.companyName || (user?.role === 'ADMIN' ? 'TalentHive' : '')}
             </span>
             <span style={{
               fontSize: '0.72rem',
@@ -563,7 +566,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               borderRadius: 'var(--radius-full)',
               fontWeight: 600
             }}>
-              Associated Company
+              {user?.role === 'ADMIN' ? 'Platform Operator' : 'Associated Company'}
             </span>
           </div>
         )}
@@ -643,17 +646,17 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             </div>
 
             <h1 style={{
-              fontSize: 'clamp(1.75rem, 3vw, 2.3rem)',
-              fontWeight: 800,
-              color: 'var(--primary-black)',
-              letterSpacing: '-0.03em',
-              lineHeight: 1.2,
-              marginBottom: '8px'
+              fontSize: '1.45rem',
+              fontWeight: 700,
+              color: 'var(--text-main)',
+              letterSpacing: '-0.025em',
+              lineHeight: 1.25,
+              marginBottom: '6px'
             }}>
               Workforce Requirements
             </h1>
             <p style={{
-              fontSize: '0.94rem',
+              fontSize: '0.84rem',
               color: 'var(--text-secondary)',
               maxWidth: '620px',
               lineHeight: 1.5
@@ -685,7 +688,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
         </div>
 
         {/* Missing Company Profile Warning Banner */}
-        {!profileLoading && !companyProfile && (
+        {!profileLoading && !companyProfile && user?.role !== 'ADMIN' && (
           <div style={{
             marginTop: '24px',
             padding: '16px 20px',
@@ -741,10 +744,10 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             borderRadius: 'var(--radius-sm)',
             border: '1px solid var(--border-light)'
           }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Total Active
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--primary-black)', marginTop: '4px' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px', letterSpacing: '-0.02em' }}>
               {totalCount}
             </div>
           </div>
@@ -755,10 +758,10 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             borderRadius: 'var(--radius-sm)',
             border: '1px solid var(--border-light)'
           }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#b45309', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Saved Drafts
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#d97706', marginTop: '4px' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#d97706', marginTop: '4px', letterSpacing: '-0.02em' }}>
               {draftCount}
             </div>
           </div>
@@ -769,10 +772,10 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             borderRadius: 'var(--radius-sm)',
             border: '1px solid var(--border-light)'
           }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#047857', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#047857', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Posted Openings
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#059669', marginTop: '4px' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#059669', marginTop: '4px', letterSpacing: '-0.02em' }}>
               {postedCount}
             </div>
           </div>
@@ -783,10 +786,10 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             borderRadius: 'var(--radius-sm)',
             border: '1px solid var(--border-light)'
           }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Soft Deleted (Trash)
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#475569', marginTop: '4px' }}>
+            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#475569', marginTop: '4px', letterSpacing: '-0.02em' }}>
               {trashCount}
             </div>
           </div>
@@ -908,7 +911,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             {statusFilter === 'TRASH' ? <Archive size={28} /> : <FileText size={30} />}
           </div>
 
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '8px', color: 'var(--primary-black)' }}>
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-main)' }}>
             {statusFilter === 'TRASH'
               ? 'Trash is empty'
               : statusFilter === 'ALL'
@@ -1342,14 +1345,14 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                 }}>
                   {editingRequirement ? 'Edit Workforce Requirement' : 'New Workforce Requirement'}
                 </div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--primary-black)', margin: 0 }}>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-main)', margin: 0 }}>
                   {editingRequirement ? 'Update Requirement Details' : 'Create Requirement Draft'}
                 </h2>
               </div>
 
               <button
                 onClick={() => !submitting && setIsModalOpen(false)}
-                className="icon-btn"c
+                className="icon-btn"
                 style={{ width: '36px', height: '36px', borderRadius: '50%' }}
               >
                 <X size={18} />
@@ -1510,6 +1513,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
 
               {/* Application & Hiring Method: Admin posts directly for TalentHive, Employers choose between Thru TalentHive vs Direct */}
               {user?.role === 'ADMIN' ? (
+                <>
                 <div style={{
                   padding: '16px 20px',
                   borderRadius: 'var(--radius-sm)',
@@ -1535,12 +1539,12 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-black)' }}>
+                      <span style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)' }}>
                         Official TalentHive Managed Requirement
                       </span>
                       <span style={{
                         fontSize: '0.68rem',
-                        fontWeight: 800,
+                        fontWeight: 600,
                         padding: '2px 8px',
                         borderRadius: 'var(--radius-full)',
                         background: 'var(--primary-black)',
@@ -1554,12 +1558,39 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                     </div>
                   </div>
                 </div>
+
+                {user?.role === 'ADMIN' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, marginBottom: '6px' }}>
+                      Client Company Name <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>(Optional - for employer fulfillment)</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Stripe, Acme Corp (leave blank if internal TalentHive opening)"
+                      value={formData.clientCompanyName || ''}
+                      onChange={(e) => setFormData({ ...formData, clientCompanyName: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1.5px solid var(--border-strong)',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        background: 'var(--bg-canvas)'
+                      }}
+                    />
+                    <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'block' }}>
+                      If specified, candidates will see <strong>“Hiring via TalentHive for [Client Name]”</strong> on the candidate feed.
+                    </span>
+                  </div>
+                )}
+                </>
               ) : (
                 <>
                   {/* Employer 2-Option Posting Destination Selector */}
                   <div>
                     <div style={{ marginBottom: '8px' }}>
-                      <label style={{ display: 'block', fontSize: '0.88rem', fontWeight: 800, color: 'var(--primary-black)' }}>
+                      <label style={{ display: 'block', fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-main)' }}>
                         Choose Hiring & Posting Option <span style={{ color: 'var(--accent-red)' }}>*</span>
                       </label>
                       <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -1635,16 +1666,16 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                             <div>
                               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px', gap: '8px' }}>
                                 <div>
-                                  <div style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-black)' }}>
+                                  <div style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)' }}>
                                     {m.title}
                                   </div>
-                                  <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-secondary)', marginTop: '2px' }}>
+                                  <div style={{ fontSize: '0.76rem', fontWeight: 500, color: 'var(--text-secondary)', marginTop: '2px' }}>
                                     {m.subtitle}
                                   </div>
                                 </div>
                                 <span style={{
                                   fontSize: '0.68rem',
-                                  fontWeight: 800,
+                                  fontWeight: 600,
                                   padding: '3px 8px',
                                   borderRadius: 'var(--radius-full)',
                                   background: isSelected ? 'var(--primary-black)' : m.badgeBg,
@@ -1673,8 +1704,8 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                               fontSize: '0.73rem',
                               marginTop: '6px'
                             }}>
-                              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Candidate CTA:</span>
-                              <span style={{ fontWeight: 800, color: 'var(--primary-black)' }}>{m.cta}</span>
+                              <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>Candidate CTA:</span>
+                              <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{m.cta}</span>
                             </div>
                           </div>
                         );
@@ -1697,7 +1728,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                     }}>
                       <Sparkles size={20} color="#7c3aed" style={{ flexShrink: 0, marginTop: '2px' }} />
                       <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#5b21b6', marginBottom: '3px' }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#5b21b6', marginBottom: '3px' }}>
                           ⚡ TalentHive Managed Recruitment
                         </div>
                         <div>
@@ -1712,7 +1743,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                       background: 'var(--bg-canvas)',
                       border: '1px solid var(--border-light)',
                     }}>
-                      <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: 'var(--primary-black)', marginBottom: '3px' }}>
+                      <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '3px' }}>
                         External Application URL (Your Careers Page or ATS) <span style={{ color: 'var(--accent-red)' }}>*</span>
                       </label>
                       <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
@@ -1900,10 +1931,10 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               borderBottom: '1px solid var(--border-light)',
             }}>
               <div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--primary-black)' }}>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 600, margin: '0 0 4px 0', color: 'var(--text-main)' }}>
                   Applicants for {viewApplicantsJob.title}
                 </h2>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                   {jobApplicants.length} {jobApplicants.length === 1 ? 'applicant' : 'applicants'} received • {viewApplicantsJob.department}
                 </div>
               </div>
@@ -1926,7 +1957,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             ) : jobApplicants.length === 0 ? (
               <div style={{ padding: '40px 20px', textAlign: 'center' }}>
                 <Users size={36} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
-                <h4 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '6px' }}>No applicants yet</h4>
+                <h4 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '6px' }}>No applicants yet</h4>
                 <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
                   This posting is active on the public job feed. As candidates apply, their resumes and review statuses will appear here.
                 </p>
@@ -1955,7 +1986,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                       gap: '12px',
                     }}>
                       <div>
-                        <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--primary-black)' }}>
+                        <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--text-main)' }}>
                           {app.candidateFullName}
                         </div>
                         <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -2139,7 +2170,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                         gap: '8px',
                       }}>
                         <div>
-                          <div style={{ fontWeight: 800, color: 'var(--primary-black)' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                             {app.status === 'OFFER_ACCEPTED' ? '🎉 Candidate Accepted Offer' : app.status === 'OFFER_DECLINED' ? 'Offer Declined by Candidate' : 'Formal Offer Extended'}
                           </div>
                           <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -2154,7 +2185,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                         </div>
                         <span style={{
                           fontSize: '0.72rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           padding: '2px 8px',
                           borderRadius: '4px',
                           background: app.status === 'OFFER_ACCEPTED' ? '#166534' : app.status === 'OFFER_DECLINED' ? '#991b1b' : '#b45309',
@@ -2222,7 +2253,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               marginBottom: '16px',
             }}>
               <div>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 2px 0' }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, margin: '0 0 2px 0', color: 'var(--text-main)' }}>
                   Schedule Interview Request
                 </h3>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
@@ -2362,7 +2393,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: 'var(--primary-black)' }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, margin: 0, color: 'var(--text-main)' }}>
                   Extend Job Offer
                 </h3>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -2497,7 +2528,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, color: 'var(--primary-black)' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 600, margin: 0, color: 'var(--text-main)' }}>
                   Internal Recruiter Evaluation Notes
                 </h3>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>

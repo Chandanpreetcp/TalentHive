@@ -40,8 +40,35 @@ public class CompanyProfileServiceImpl implements CompanyProfileService {
                 .orElse(null);
 
         if (profile == null) {
-            log.info("No company profile found for employer '{}' (profile has not been created yet)", normalizedEmail);
-            return null;
+            User user = userRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+            if (user != null && user.getRole() == Role.ADMIN) {
+                profile = companyProfileRepository.findAll().stream()
+                        .filter(cp -> "TalentHive".equalsIgnoreCase(cp.getCompanyName()))
+                        .findFirst()
+                        .orElse(null);
+                if (profile == null) {
+                    profile = new CompanyProfile(
+                            user,
+                            "TalentHive",
+                            null,
+                            "Technology & Human Capital",
+                            "1000+ employees",
+                            "Official talent acquisition platform connecting high-growth enterprises with vetted talent.",
+                            "Remote / Global",
+                            "https://talenthive.com",
+                            user.getEmail(),
+                            user.getPhone()
+                    );
+                    profile = companyProfileRepository.save(profile);
+                    log.info("Auto-provisioned TalentHive company profile for administrator: '{}'", normalizedEmail);
+                } else if (profile.getEmployer() != null && !profile.getEmployer().getId().equals(user.getId())) {
+                    profile.setEmployer(user);
+                    profile = companyProfileRepository.save(profile);
+                }
+            } else {
+                log.info("No company profile found for employer '{}' (profile has not been created yet)", normalizedEmail);
+                return null;
+            }
         }
 
         return CompanyProfileResponse.fromEntity(profile);
@@ -66,9 +93,13 @@ public class CompanyProfileServiceImpl implements CompanyProfileService {
             throw new UserAlreadyExistsException("A company profile already exists for this employer. Use PUT to update.");
         }
 
+        String resolvedCompanyName = employer.getRole() == Role.ADMIN
+                ? "TalentHive"
+                : request.getCompanyName().trim();
+
         CompanyProfile profile = new CompanyProfile(
                 employer,
-                request.getCompanyName().trim(),
+                resolvedCompanyName,
                 request.getLogoUrl() != null ? request.getLogoUrl().trim() : null,
                 request.getIndustry().trim(),
                 request.getCompanySize().trim(),
@@ -102,7 +133,10 @@ public class CompanyProfileServiceImpl implements CompanyProfileService {
         CompanyProfile profile = companyProfileRepository.findByEmployer(employer)
                 .orElseGet(() -> new CompanyProfile(employer, "", null, "", "", null, "", null, null, null));
 
-        profile.setCompanyName(request.getCompanyName().trim());
+        String resolvedCompanyName = employer.getRole() == Role.ADMIN
+                ? "TalentHive"
+                : request.getCompanyName().trim();
+        profile.setCompanyName(resolvedCompanyName);
         profile.setLogoUrl(request.getLogoUrl() != null ? request.getLogoUrl().trim() : null);
         profile.setIndustry(request.getIndustry().trim());
         profile.setCompanySize(request.getCompanySize().trim());

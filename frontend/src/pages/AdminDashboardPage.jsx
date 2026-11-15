@@ -3,12 +3,12 @@ import { useAuth } from '../context/AuthContext';
 import { adminApi } from '../api/adminApi';
 import {
   Shield, CheckCircle2, AlertTriangle, AlertCircle, Users, Briefcase,
-  Building2, FileText, Search, RefreshCw, Filter, Check, X,
+  Building2, FileText, Search, RefreshCw, Filter, Check, X, Plus, Sparkles,
   Clock, ArrowUpRight, TrendingUp, Slash, Eye, MessageSquare, ChevronRight,
   ExternalLink, Calendar, Lock, Unlock, Flag
 } from 'lucide-react';
 
-export const AdminDashboardPage = ({ onNavigateBack }) => {
+export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements }) => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'companies' | 'jobs' | 'users' | 'disputes' | 'audit'
 
@@ -275,7 +275,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
               width: '36px',
               height: '36px',
               borderRadius: '8px',
-              background: '#0c0d11',
+              background: 'var(--primary)',
               color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
@@ -284,7 +284,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
               <Shield size={20} />
             </div>
             <div>
-              <h1 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0, color: 'var(--primary-black)' }}>
+              <h1 style={{ fontSize: '1.45rem', fontWeight: 700, margin: 0, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
                 TalentHive Admin Center
               </h1>
               <p style={{ margin: '3px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
@@ -362,7 +362,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                 gap: '8px',
                 padding: '12px 18px',
                 fontSize: '0.86rem',
-                fontWeight: isActive ? 800 : 500,
+                fontWeight: isActive ? 600 : 500,
                 color: isActive ? 'var(--primary-black)' : 'var(--text-muted)',
                 background: 'none',
                 border: 'none',
@@ -402,7 +402,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                 <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {kpi.label}
                 </div>
-                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--primary-black)', margin: '6px 0 4px 0' }}>
+                <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--text-main)', margin: '6px 0 4px 0', letterSpacing: '-0.02em' }}>
                   {kpi.value}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
@@ -417,14 +417,14 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
             {/* Verification Queue Preview */}
             <div className="card-white" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <div style={{ fontWeight: 800, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ fontWeight: 600, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Building2 size={16} />
                   <span>Pending Employer Verifications</span>
                 </div>
                 <button
                   onClick={() => { setActiveTab('companies'); setCompanyStatusFilter('PENDING'); }}
                   className="icon-btn"
-                  style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary-black)' }}
+                  style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--primary-black)' }}
                 >
                   View All &rarr;
                 </button>
@@ -448,7 +448,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                       borderRadius: 'var(--radius-xs)',
                     }}>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>{comp.companyName}</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{comp.companyName}</div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                           {comp.employerEmail} • {comp.officeLocation || 'Location Pending'}
                         </div>
@@ -469,14 +469,14 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
             {/* Moderation & Abuse Queue Preview */}
             <div className="card-white" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <div style={{ fontWeight: 800, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ fontWeight: 600, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <AlertTriangle size={16} color="#b45309" />
                   <span>Open Dispute & Abuse Reports</span>
                 </div>
                 <button
                   onClick={() => { setActiveTab('disputes'); setDisputeStatusFilter('PENDING'); }}
                   className="icon-btn"
-                  style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary-black)' }}
+                  style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--primary-black)' }}
                 >
                   View All &rarr;
                 </button>
@@ -500,7 +500,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                       borderRadius: 'var(--radius-xs)',
                     }}>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>{disp.targetTitle || `Target #${disp.targetId}`}</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{disp.targetTitle || `Target #${disp.targetId}`}</div>
                         <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 600 }}>
                           Reason: {disp.reason?.replace(/_/g, ' ')}
                         </div>
@@ -521,12 +521,12 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
 
           {/* Hiring Workflow Pipeline Overview */}
           <div className="card-white" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
-            <div style={{ fontWeight: 800, fontSize: '0.95rem', marginBottom: '16px' }}>
+            <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '16px' }}>
               Platform-Wide Application Funnel
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
               {[
-                { stage: 'Applied', count: metrics?.totalApplications ?? 0, bg: '#f1f2f4', color: '#0c0d11' },
+                { stage: 'Applied', count: metrics?.totalApplications ?? 0, bg: 'var(--neutral-100)', color: 'var(--neutral-900)' },
                 { stage: 'Under Review', count: metrics?.underReviewApplications ?? 0, bg: '#eff6ff', color: '#1d4ed8' },
                 { stage: 'Shortlisted', count: metrics?.shortlistedApplications ?? 0, bg: '#f0fdf4', color: '#15803d' },
                 { stage: 'Interviews', count: metrics?.interviewScheduledApplications ?? 0, bg: '#faf5ff', color: '#6b21a8' },
@@ -541,10 +541,10 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                   border: '1px solid var(--border-light)',
                   textAlign: 'center',
                 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: step.color, textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 600, color: step.color, textTransform: 'uppercase' }}>
                     {step.stage}
                   </div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: step.color, marginTop: '4px' }}>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 700, color: step.color, marginTop: '4px' }}>
                     {step.count}
                   </div>
                 </div>
@@ -598,7 +598,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                   return (
                     <tr key={c.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                       <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--primary-black)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span>{c.companyName}</span>
                           {c.website && (
                             <a href={c.website} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-muted)' }}>
@@ -623,7 +623,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                           alignItems: 'center',
                           gap: '4px',
                           fontSize: '0.72rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           padding: '3px 8px',
                           borderRadius: '4px',
                           background: isVerified ? '#dcfce7' : isPending ? '#fef3c7' : isFlagged ? '#fee2e2' : '#f1f2f4',
@@ -687,7 +687,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                     <span>{item.label}</span>
                     <span style={{
                       fontSize: '0.72rem',
-                      fontWeight: 800,
+                      fontWeight: 600,
                       padding: '2px 7px',
                       borderRadius: '10px',
                       background: jobDestinationFilter === item.id ? 'rgba(255,255,255,0.25)' : 'var(--bg-canvas)',
@@ -699,9 +699,29 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                 ))}
               </div>
 
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                Showing {filteredJobs.length} of {jobs.length} postings
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                  Showing {filteredJobs.length} of {jobs.length} postings
+                </span>
+                {onNavigateToRequirements && (
+                  <button
+                    onClick={onNavigateToRequirements}
+                    className="btn btn-primary"
+                    style={{
+                      padding: '7px 16px',
+                      fontSize: '0.82rem',
+                      borderRadius: 'var(--radius-full)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                    title="Post a new official TalentHive job requirement for candidates"
+                  >
+                    <Plus size={14} />
+                    <span>Create Requirement</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Row 2: Status Filter */}
@@ -754,7 +774,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                         transition: 'background 0.15s ease',
                       }}>
                         <td style={{ padding: '14px 16px' }}>
-                          <div style={{ fontWeight: 800, color: 'var(--primary-black)' }}>{j.title}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{j.title}</div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                             {j.companyName || 'Verified Employer'} • {j.department}
                           </div>
@@ -762,7 +782,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                             <div style={{ marginTop: '3px' }}>
                               <span style={{
                                 fontSize: '0.66rem',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 padding: '1px 6px',
                                 borderRadius: '4px',
                                 background: '#fef3c7',
@@ -778,7 +798,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                               <span style={{
                                 fontSize: '0.74rem',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 padding: '4px 10px',
                                 borderRadius: 'var(--radius-full)',
                                 background: '#f5f3ff',
@@ -792,7 +812,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                                 <Sparkles size={12} color="#7c3aed" />
                                 ⚡ FOR TALENTHIVE ONLY
                               </span>
-                              <span style={{ fontSize: '0.7rem', color: '#6d28d9', fontWeight: 600 }}>
+                              <span style={{ fontSize: '0.7rem', color: '#6d28d9', fontWeight: 500 }}>
                                 Private Staffing (Admin Only)
                               </span>
                             </div>
@@ -800,7 +820,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                               <span style={{
                                 fontSize: '0.74rem',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 padding: '4px 10px',
                                 borderRadius: 'var(--radius-full)',
                                 background: '#eff6ff',
@@ -814,7 +834,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                                 <Users size={12} color="#2563eb" />
                                 👥 FOR CANDIDATES
                               </span>
-                              <span style={{ fontSize: '0.7rem', color: '#2563eb', fontWeight: 600 }}>
+                              <span style={{ fontSize: '0.7rem', color: '#2563eb', fontWeight: 500 }}>
                                 Shown to Candidates & Admin
                               </span>
                             </div>
@@ -823,7 +843,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                         <td style={{ padding: '14px 16px' }}>
                           <span style={{
                             fontSize: '0.72rem',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             padding: '2px 8px',
                             borderRadius: '4px',
                             background: (j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? '#f1f5f9' : '#eff6ff',
@@ -843,7 +863,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                             alignItems: 'center',
                             gap: '4px',
                             fontSize: '0.72rem',
-                            fontWeight: 800,
+                            fontWeight: 600,
                             padding: '3px 8px',
                             borderRadius: '4px',
                             background: isApproved ? '#dcfce7' : isFlagged ? '#fee2e2' : isSuspended ? '#fef3c7' : '#f1f2f4',
@@ -854,7 +874,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            {(target === 'FOR_TALENTHIVE' || target === 'BOTH') && j.companyName?.toLowerCase() !== 'talenthive' && (
+                            {isForTalentHiveOnly && j.companyName?.toLowerCase() !== 'talenthive' && (
                               <button
                                 onClick={() => handleCreateTalentHiveRequirement(j)}
                                 disabled={actionLoading}
@@ -967,7 +987,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                   return (
                     <tr key={u.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                       <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--primary-black)' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                           {u.firstName} {u.lastName}
                         </div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{u.email}</div>
@@ -975,11 +995,11 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                       <td style={{ padding: '14px 16px' }}>
                         <span style={{
                           fontSize: '0.72rem',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           padding: '2px 8px',
                           borderRadius: '4px',
-                          background: u.role === 'ADMIN' ? '#0c0d11' : u.role === 'EMPLOYER' ? '#eff6ff' : '#f1f2f4',
-                          color: u.role === 'ADMIN' ? '#ffffff' : u.role === 'EMPLOYER' ? '#1d4ed8' : '#0c0d11',
+                          background: u.role === 'ADMIN' ? 'var(--primary)' : u.role === 'EMPLOYER' ? '#f3e5f5' : '#e4eefb',
+                          color: u.role === 'ADMIN' ? '#ffffff' : u.role === 'EMPLOYER' ? '#6b21a8' : '#0b5394',
                         }}>
                           {u.role}
                         </span>
@@ -993,7 +1013,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                           alignItems: 'center',
                           gap: '4px',
                           fontSize: '0.72rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           padding: '3px 8px',
                           borderRadius: '4px',
                           background: isActive ? '#dcfce7' : isSuspended ? '#fee2e2' : '#f1f2f4',
@@ -1045,7 +1065,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
           {filteredDisputes.length === 0 ? (
             <div className="card-white" style={{ padding: '48px', textAlign: 'center', borderRadius: 'var(--radius-sm)' }}>
               <CheckCircle2 size={36} color="#15803d" style={{ margin: '0 auto 12px auto' }} />
-              <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--primary-black)' }}>No disputes in this view</div>
+              <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--text-main)' }}>No disputes in this view</div>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', maxWidth: '420px', margin: '4px auto 0 auto' }}>
                 All user and posting compliance checks are in good standing with zero active reports.
               </p>
@@ -1055,21 +1075,21 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
-                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Target & Reason</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Description</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Reported By</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Status</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Target & Reason</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Description</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Reported By</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Status</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredDisputes.map((d) => (
                     <tr key={d.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                       <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--primary-black)' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                           {d.targetTitle || `${d.targetType} #${d.targetId}`}
                         </div>
-                        <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 700 }}>
+                        <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 600 }}>
                           {d.reason?.replace(/_/g, ' ')}
                         </div>
                       </td>
@@ -1087,7 +1107,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                       <td style={{ padding: '14px 16px' }}>
                         <span style={{
                           fontSize: '0.72rem',
-                          fontWeight: 800,
+                          fontWeight: 600,
                           padding: '3px 8px',
                           borderRadius: '4px',
                           background: d.status === 'RESOLVED' ? '#dcfce7' : d.status === 'PENDING' ? '#fee2e2' : '#f1f2f4',
@@ -1149,7 +1169,7 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
                         fontWeight: 800,
                         padding: '2px 8px',
                         borderRadius: '4px',
-                        background: '#0c0d11',
+                        background: 'var(--primary)',
                         color: '#ffffff',
                         letterSpacing: '0.04em',
                       }}>
@@ -1190,12 +1210,12 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
             borderRadius: 'var(--radius-md)',
           }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>Employer Verification</div>
+              <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-main)' }}>Employer Verification</div>
               <button onClick={() => setSelectedCompany(null)} className="icon-btn"><X size={18} /></button>
             </div>
 
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-xs)', marginBottom: '16px', fontSize: '0.84rem' }}>
-              <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: '4px' }}>{selectedCompany.companyName}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.96rem', marginBottom: '4px', color: 'var(--text-main)' }}>{selectedCompany.companyName}</div>
               <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>Employer: {selectedCompany.employerEmail}</div>
               <div style={{ color: 'var(--text-muted)' }}>Location: {selectedCompany.officeLocation || 'Unspecified'}</div>
               {selectedCompany.website && (
@@ -1279,12 +1299,12 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
             borderRadius: 'var(--radius-md)',
           }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>Job Posting Moderation</div>
+              <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-main)' }}>Job Posting Moderation</div>
               <button onClick={() => setSelectedJob(null)} className="icon-btn"><X size={18} /></button>
             </div>
 
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-xs)', marginBottom: '16px', fontSize: '0.84rem' }}>
-              <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: '2px' }}>{selectedJob.title}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.96rem', marginBottom: '2px', color: 'var(--text-main)' }}>{selectedJob.title}</div>
               <div style={{ color: 'var(--text-muted)', marginBottom: '6px' }}>
                 {selectedJob.companyName} • {selectedJob.department} • {selectedJob.opportunityType}
               </div>
@@ -1365,12 +1385,12 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
             borderRadius: 'var(--radius-md)',
           }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>User Access Governance</div>
+              <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-main)' }}>User Access Governance</div>
               <button onClick={() => setSelectedUser(null)} className="icon-btn"><X size={18} /></button>
             </div>
 
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-xs)', marginBottom: '16px', fontSize: '0.84rem' }}>
-              <div style={{ fontWeight: 800 }}>{selectedUser.firstName} {selectedUser.lastName}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.96rem', color: 'var(--text-main)' }}>{selectedUser.firstName} {selectedUser.lastName}</div>
               <div style={{ color: 'var(--text-muted)' }}>{selectedUser.email}</div>
               <div style={{ marginTop: '6px', fontSize: '0.78rem' }}>
                 Role: <strong>{selectedUser.role}</strong> • Current Status: <strong>{selectedUser.status}</strong>
@@ -1445,12 +1465,12 @@ export const AdminDashboardPage = ({ onNavigateBack }) => {
             borderRadius: 'var(--radius-md)',
           }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>Dispute Report Resolution</div>
+              <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-main)' }}>Dispute Report Resolution</div>
               <button onClick={() => setSelectedDispute(null)} className="icon-btn"><X size={18} /></button>
             </div>
 
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-xs)', marginBottom: '16px', fontSize: '0.84rem' }}>
-              <div style={{ fontWeight: 800, color: 'var(--primary-black)' }}>
+              <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                 Target: {selectedDispute.targetTitle || `#${selectedDispute.targetId}`}
               </div>
               <div style={{ color: '#b45309', fontWeight: 700, margin: '2px 0 6px 0' }}>

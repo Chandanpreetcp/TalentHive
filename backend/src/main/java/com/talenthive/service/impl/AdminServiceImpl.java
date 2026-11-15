@@ -194,7 +194,11 @@ public class AdminServiceImpl implements AdminService {
                 .orElseThrow(() -> new ResourceNotFoundException("Admin user not found with email: " + adminEmail));
 
         // Ensure Admin has a TalentHive company profile
-        CompanyProfile talentHiveProfile = companyProfileRepository.findByEmployer(admin).orElse(null);
+        CompanyProfile talentHiveProfile = companyProfileRepository.findByEmployerEmailIgnoreCase(adminEmail)
+                .or(() -> companyProfileRepository.findByEmployer(admin))
+                .or(() -> companyProfileRepository.findAll().stream().filter(cp -> "TalentHive".equalsIgnoreCase(cp.getCompanyName())).findFirst())
+                .orElse(null);
+
         if (talentHiveProfile == null) {
             talentHiveProfile = new CompanyProfile(
                     admin,
@@ -208,6 +212,9 @@ public class AdminServiceImpl implements AdminService {
                     admin.getEmail(),
                     admin.getPhone()
             );
+            talentHiveProfile = companyProfileRepository.save(talentHiveProfile);
+        } else if (talentHiveProfile.getEmployer() != null && !talentHiveProfile.getEmployer().getId().equals(admin.getId())) {
+            talentHiveProfile.setEmployer(admin);
             talentHiveProfile = companyProfileRepository.save(talentHiveProfile);
         }
 

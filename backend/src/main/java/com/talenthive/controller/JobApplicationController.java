@@ -32,7 +32,7 @@ public class JobApplicationController {
     // ==========================================
 
     @PostMapping("/apply")
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<JobApplicationResponse>> applyForJob(
             Authentication authentication,
             @Valid @RequestBody JobApplicationRequest request) {
@@ -43,7 +43,7 @@ public class JobApplicationController {
     }
 
     @GetMapping("/my")
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<List<JobApplicationResponse>>> getMyApplications(
             Authentication authentication,
             @RequestParam(required = false) ApplicationStatus status) {

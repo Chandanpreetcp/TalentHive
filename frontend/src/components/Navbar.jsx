@@ -212,6 +212,15 @@ export const Navbar = ({ currentView = 'dashboard', onNavigate, onNavigateHome }
           }}>
             TalentHive
           </div>
+
+          {user?.role && (
+            <span
+              className={`badge ${user.role === 'ADMIN' ? 'badge-admin' : user.role === 'EMPLOYER' ? 'badge-employer' : 'badge-candidate'}`}
+              style={{ fontSize: '0.68rem', padding: '2px 8px', borderRadius: '4px' }}
+            >
+              {user.role}
+            </span>
+          )}
         </div>
 
         {/* Center: Candidate Navigation Links */}
@@ -373,8 +382,8 @@ export const Navbar = ({ currentView = 'dashboard', onNavigate, onNavigateHome }
                 style={{
                   border: 'none',
                   background: currentView === 'admin' ? 'var(--primary-black)' : 'transparent',
-                  color: currentView === 'admin' ? '#ffffff' : '#b91c1c',
-                  fontWeight: 800,
+                  color: currentView === 'admin' ? '#ffffff' : 'var(--text-secondary)',
+                  fontWeight: 700,
                   fontSize: '0.82rem',
                   padding: '6px 14px',
                   borderRadius: 'var(--radius-full)',
@@ -438,7 +447,7 @@ export const Navbar = ({ currentView = 'dashboard', onNavigate, onNavigateHome }
                     minWidth: '18px',
                     height: '18px',
                     borderRadius: '9px',
-                    backgroundColor: '#0c0d11',
+                    backgroundColor: 'var(--primary)',
                     color: '#ffffff',
                     fontSize: '0.68rem',
                     fontWeight: 800,
@@ -616,7 +625,7 @@ export const Navbar = ({ currentView = 'dashboard', onNavigate, onNavigateHome }
                                   width: '7px',
                                   height: '7px',
                                   borderRadius: '50%',
-                                  background: '#0c0d11',
+                                  background: 'var(--primary)',
                                   flexShrink: 0,
                                 }} />
                               )}

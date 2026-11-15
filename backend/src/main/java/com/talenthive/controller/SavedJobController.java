@@ -22,14 +22,14 @@ public class SavedJobController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<List<SavedJobResponse>>> getSavedJobs(Authentication authentication) {
         List<SavedJobResponse> list = savedJobService.getSavedJobs(authentication.getName());
         return ResponseEntity.ok(ApiResponse.success("Saved jobs retrieved successfully", list));
     }
 
     @PostMapping("/{jobId}")
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<SavedJobResponse>> toggleSaveJob(
             Authentication authentication,
             @PathVariable Long jobId,
@@ -40,7 +40,7 @@ public class SavedJobController {
     }
 
     @DeleteMapping("/{jobId}")
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<Void>> removeSavedJob(
             Authentication authentication,
             @PathVariable Long jobId) {
@@ -49,7 +49,7 @@ public class SavedJobController {
     }
 
     @PutMapping("/{jobId}/notes")
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<SavedJobResponse>> updateNotes(
             Authentication authentication,
             @PathVariable Long jobId,

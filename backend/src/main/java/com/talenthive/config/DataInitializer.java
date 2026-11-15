@@ -108,18 +108,41 @@ public class DataInitializer implements CommandLineRunner {
 
     private void seedAdmin() {
         final String email = "admin@talenthive.com";
-        if (!userRepository.existsByEmailIgnoreCase(email)) {
-            User admin = new User(
+        User admin = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (admin == null) {
+            try {
+                User newAdmin = new User(
+                        email,
+                        passwordEncoder.encode("Admin@2026!"),
+                        "Alex",
+                        "Admin",
+                        "+919876500001",
+                        Role.ADMIN
+                );
+                newAdmin.setStatus(UserStatus.ACTIVE);
+                admin = userRepository.save(newAdmin);
+                log.info("Default administrator account created: {}", email);
+            } catch (Exception ex) {
+                admin = userRepository.findByEmailIgnoreCase(email).orElse(null);
+            }
+        }
+        if (admin == null) return;
+
+        if (!companyProfileRepository.existsByEmployer(admin)) {
+            CompanyProfile adminCompany = new CompanyProfile(
+                    admin,
+                    "TalentHive",
+                    null,
+                    "Technology & Human Capital",
+                    "1000+ employees",
+                    "Official talent acquisition platform connecting high-growth enterprises with vetted talent.",
+                    "Remote / Global",
+                    "https://talenthive.com",
                     email,
-                    passwordEncoder.encode("Admin@2026!"),
-                    "Alex",
-                    "Admin",
-                    "+919876500001",
-                    Role.ADMIN
+                    admin.getPhone()
             );
-            admin.setStatus(UserStatus.ACTIVE);
-            userRepository.save(admin);
-            log.info("Default administrator account created: {}", email);
+            companyProfileRepository.save(adminCompany);
+            log.info("Default TalentHive platform company profile seeded for admin");
         }
     }
 
@@ -128,18 +151,23 @@ public class DataInitializer implements CommandLineRunner {
         User candidate = userRepository.findByEmailIgnoreCase(email).orElse(null);
 
         if (candidate == null) {
-            candidate = new User(
-                    email,
-                    passwordEncoder.encode("Password123!"),
-                    "Aman",
-                    "Sharma",
-                    "+919876543210",
-                    Role.CANDIDATE
-            );
-            candidate.setStatus(UserStatus.ACTIVE);
-            candidate = userRepository.save(candidate);
-            log.info("Default candidate account created: {}", email);
+            try {
+                User newCandidate = new User(
+                        email,
+                        passwordEncoder.encode("Password123!"),
+                        "Aman",
+                        "Sharma",
+                        "+919876543210",
+                        Role.CANDIDATE
+                );
+                newCandidate.setStatus(UserStatus.ACTIVE);
+                candidate = userRepository.save(newCandidate);
+                log.info("Default candidate account created: {}", email);
+            } catch (Exception ex) {
+                candidate = userRepository.findByEmailIgnoreCase(email).orElse(null);
+            }
         }
+        if (candidate == null) return null;
 
         // Seed initial candidate profile if none exists
         if (!candidateProfileRepository.existsByCandidate(candidate)) {
@@ -475,19 +503,28 @@ public class DataInitializer implements CommandLineRunner {
                                          String companyName, String logoUrl, String industry, String companySize,
                                          String description, String headquarters, String website, String contactEmail,
                                          List<JobSeed> jobs, String verificationStatus) {
-        User employer = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        final String cleanEmail = email.trim().toLowerCase();
+        User employer = userRepository.findByEmailIgnoreCase(cleanEmail).orElse(null);
         if (employer == null) {
-            employer = new User(
-                    email,
-                    passwordEncoder.encode("Password123!"),
-                    firstName,
-                    lastName,
-                    phone,
-                    Role.EMPLOYER
-            );
-            employer.setStatus(UserStatus.ACTIVE);
-            employer = userRepository.save(employer);
-            log.info("Employer account created: {}", email);
+            try {
+                User newEmployer = new User(
+                        cleanEmail,
+                        passwordEncoder.encode("Password123!"),
+                        firstName,
+                        lastName,
+                        phone,
+                        Role.EMPLOYER
+                );
+                newEmployer.setStatus(UserStatus.ACTIVE);
+                employer = userRepository.save(newEmployer);
+                log.info("Employer account created: {}", cleanEmail);
+            } catch (Exception ex) {
+                employer = userRepository.findByEmailIgnoreCase(cleanEmail).orElse(null);
+            }
+        }
+        if (employer == null) {
+            log.warn("Could not retrieve or create employer for email: {}", cleanEmail);
+            return;
         }
 
         CompanyProfile profile = companyProfileRepository.findByEmployer(employer).orElse(null);
