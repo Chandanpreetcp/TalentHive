@@ -236,6 +236,7 @@ public class AdminServiceImpl implements AdminService {
         talentHiveReq.setPostingTarget(PostingTarget.DIRECT_CANDIDATES);
         talentHiveReq.setClientCompanyName(clientName);
         talentHiveReq.setSourceRequirementId(sourceJob.getId());
+        talentHiveReq.setSalary(sourceJob.getSalary());
         talentHiveReq.setPostedAt(Instant.now());
         talentHiveReq.setModerationStatus("APPROVED");
 

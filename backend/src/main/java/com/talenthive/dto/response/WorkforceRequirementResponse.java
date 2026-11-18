@@ -17,6 +17,7 @@ public class WorkforceRequirementResponse {
     private String department;
     private String jobRole;
     private Integer openings;
+    private String salary;
     private String jobDescription;
     private RequirementStatus status;
     private com.talenthive.model.HiringType hiringType;
@@ -58,6 +59,7 @@ public class WorkforceRequirementResponse {
         response.setDepartment(entity.getDepartment());
         response.setJobRole(entity.getJobRole());
         response.setOpenings(entity.getOpenings());
+        response.setSalary(entity.getSalary());
         response.setJobDescription(entity.getJobDescription());
         response.setStatus(entity.getStatus());
         response.setHiringType(entity.getHiringType());
@@ -137,6 +139,14 @@ public class WorkforceRequirementResponse {
 
     public void setOpenings(Integer openings) {
         this.openings = openings;
+    }
+
+    public String getSalary() {
+        return salary;
+    }
+
+    public void setSalary(String salary) {
+        this.salary = salary;
     }
 
     public String getJobDescription() {

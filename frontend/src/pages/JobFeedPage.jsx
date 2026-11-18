@@ -1,45 +1,72 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { jobApi } from '../api/jobApi';
 import { applicationApi } from '../api/applicationApi';
 import { savedJobApi } from '../api/savedJobApi';
 import { resumeApi } from '../api/resumeApi';
+import { candidateProfileApi } from '../api/candidateProfileApi';
 import {
   Search, MapPin, Briefcase, Building2, CheckCircle2,
-  Bookmark, BookmarkCheck, Share2, Shield, ShieldCheck, Sparkles,
-  X, Send, Check, AlertCircle, FileText, UploadCloud, Plus, ExternalLink
+  Bookmark, BookmarkCheck, Share2, Shield, Sparkles,
+  X, Send, Check, AlertCircle, FileText, ExternalLink,
+  ArrowUpDown, Award, Clock, Users, Zap
 } from 'lucide-react';
 
 const FILTER_PILLS = [
-  { id: 'all', label: 'All Opportunities' },
-  { id: 'talenthive-official', label: '⚡ From TalentHive' },
-  { id: 'talenthive', label: 'Thru TalentHive' },
-  { id: 'direct', label: 'Direct Apply' },
-  { id: 'saved', label: 'Saved Jobs' },
+  { id: 'all', label: 'All Jobs' },
+  { id: 'easily-apply', label: '⚡ Easily apply' },
+  { id: 'direct', label: 'Direct apply' },
   { id: 'remote', label: 'Remote' },
   { id: 'hybrid', label: 'Hybrid' },
   { id: 'fulltime', label: 'Full-time' },
+  { id: 'saved', label: 'Saved jobs' },
 ];
+
+const EXTRACTABLE_TECH = [
+  'React', 'JavaScript', 'TypeScript', 'Node.js', 'Python', 'Java', 'Golang',
+  'Rust', 'C++', 'SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'AWS', 'GCP',
+  'Docker', 'Kubernetes', 'GraphQL', 'REST', 'Next.js', 'Vue', 'Angular',
+  'Tailwind', 'Spring Boot', 'Kafka', 'AI', 'Machine Learning', 'vLLM',
+  'TensorRT', 'Distributed Systems', 'Microservices', 'CI/CD', 'Git', 'Linux',
+  'System Design', 'Agile', 'Figma', 'UI/UX'
+];
+
+const extractJobSkills = (job) => {
+  if (!job) return [];
+  const text = `${job.title || ''} ${job.department || ''} ${job.jobRole || ''} ${job.jobDescription || ''}`.toLowerCase();
+  const matched = EXTRACTABLE_TECH.filter((tech) => {
+    const regex = new RegExp(`\\b${tech.replace('+', '\\+').replace('.', '\\.')}\\b`, 'i');
+    return regex.test(text);
+  });
+  return matched.slice(0, 6);
+};
 
 export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
+
+  // Data
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedJob, setSelectedJob] = useState(null);
 
-  // Search state
+  // Filters & Sorting
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('newest');
+  const [activeSkillTag, setActiveSkillTag] = useState('');
 
-  // Interactive user actions
+  // Candidate Data
+  const [candidateProfile, setCandidateProfile] = useState(null);
   const [savedJobs, setSavedJobs] = useState(new Set());
   const [appliedJobs, setAppliedJobs] = useState(new Set());
   const [applicationsMap, setApplicationsMap] = useState(new Map());
   const [candidateResumes, setCandidateResumes] = useState([]);
   const [selectedResumeFileName, setSelectedResumeFileName] = useState('');
+
+  // Modals & Feedback
   const [applyModalJob, setApplyModalJob] = useState(null);
   const [applyCoverNote, setApplyCoverNote] = useState('');
   const [applying, setApplying] = useState(false);
@@ -47,46 +74,31 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
   const [applySuccess, setApplySuccess] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const feedFileInputRef = useRef(null);
+  const detailPaneRef = useRef(null);
 
-  const handleQuickResumeUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingResume(true);
-    try {
-      const res = await resumeApi.uploadResume(file, file.name.replace(/\.[^/.]+$/, ''), false);
-      if (res && res.data) {
-        setCandidateResumes((prev) => [res.data, ...prev]);
-        setSelectedResumeFileName(res.data.fileName);
-        showToast('Resume uploaded from your computer and attached!');
-      }
-    } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to upload resume');
-    } finally {
-      setUploadingResume(false);
-    }
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 3500);
   };
 
   useEffect(() => {
     fetchJobs();
     if (user && user.role === 'CANDIDATE') {
-      // Load candidate's applications
       applicationApi.getMyApplications().then((res) => {
-        if (res && res.data && Array.isArray(res.data)) {
+        if (res?.data && Array.isArray(res.data)) {
           setAppliedJobs(new Set(res.data.map((app) => app.jobId)));
           setApplicationsMap(new Map(res.data.map((app) => [app.jobId, app])));
         }
       }).catch((e) => console.warn('Could not load applied jobs:', e));
 
-      // Load candidate's saved jobs from backend
       savedJobApi.getSavedJobs().then((res) => {
-        if (res && res.data && Array.isArray(res.data)) {
+        if (res?.data && Array.isArray(res.data)) {
           setSavedJobs(new Set(res.data.map((item) => item.job ? item.job.id : item.jobId)));
         }
       }).catch((e) => console.warn('Could not load saved jobs:', e));
 
-      // Load candidate's resumes
       resumeApi.getMyResumes().then((res) => {
-        if (res && res.data && Array.isArray(res.data)) {
+        if (res?.data && Array.isArray(res.data)) {
           setCandidateResumes(res.data);
           const defaultResume = res.data.find((r) => r.isDefault) || res.data[0];
           if (defaultResume) {
@@ -94,6 +106,12 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           }
         }
       }).catch((e) => console.warn('Could not load resumes:', e));
+
+      candidateProfileApi.getProfile().then((res) => {
+        if (res) {
+          setCandidateProfile(res);
+        }
+      }).catch((e) => console.warn('Could not load candidate profile:', e));
     }
   }, [user]);
 
@@ -105,7 +123,10 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
       const jobList = response?.data || [];
       setJobs(jobList);
       if (jobList.length > 0) {
-        setSelectedJob(jobList[0]);
+        const params = new URLSearchParams(window.location.search);
+        const vjk = params.get('vjk');
+        const matchedJob = jobList.find((j) => String(j.id) === vjk);
+        setSelectedJob(matchedJob || jobList[0]);
       } else {
         setSelectedJob(null);
       }
@@ -116,9 +137,28 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
     }
   };
 
+  const handleSelectJob = (job) => {
+    setSelectedJob(job);
+    const url = new URL(window.location.href);
+    url.searchParams.set('vjk', job.id);
+    window.history.replaceState({}, '', url.toString());
+
+    if (detailPaneRef.current) {
+      detailPaneRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchJobs(searchQuery, searchLocation);
+  };
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setSearchLocation('');
+    setActiveFilter('all');
+    setActiveSkillTag('');
+    fetchJobs('', '');
   };
 
   const handleToggleSaveJob = async (e, jobId) => {
@@ -163,6 +203,24 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
     }
   };
 
+  const handleQuickResumeUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingResume(true);
+    try {
+      const res = await resumeApi.uploadResume(file, file.name.replace(/\.[^/.]+$/, ''), false);
+      if (res?.data) {
+        setCandidateResumes((prev) => [res.data, ...prev]);
+        setSelectedResumeFileName(res.data.fileName);
+        showToast('Resume uploaded and selected!');
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to upload resume');
+    } finally {
+      setUploadingResume(false);
+    }
+  };
+
   const handleConfirmApply = async () => {
     if (!applyModalJob) return;
     setApplying(true);
@@ -176,8 +234,9 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
         resumeUrl: resumeDownloadUrl,
         coverNote: applyCoverNote.trim() || null,
       });
+
       setAppliedJobs((prev) => new Set(prev).add(applyModalJob.id));
-      if (applyRes && applyRes.data) {
+      if (applyRes?.data) {
         setApplicationsMap((prev) => new Map(prev).set(applyModalJob.id, applyRes.data));
       }
       setApplySuccess(true);
@@ -186,7 +245,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
         setApplyModalJob(null);
         setApplySuccess(false);
         setApplyCoverNote('');
-      }, 2000);
+      }, 1800);
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to submit application');
     } finally {
@@ -194,202 +253,242 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
     }
   };
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
+  const handleShareJob = (job) => {
+    const shareUrl = `${window.location.origin}/#job-${job.id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast('Job opening link copied to clipboard');
+      });
+    }
   };
 
-  const handleShareJob = () => {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url).then(() => {
-      showToast('Job opening link copied to clipboard');
+  const candidateSkillsList = useMemo(() => {
+    return (candidateProfile?.skills || []).map((s) => s.skillName || '');
+  }, [candidateProfile]);
+
+  const computeSkillMatch = (job) => {
+    const jobSkills = extractJobSkills(job);
+    if (!jobSkills.length || !candidateSkillsList.length) {
+      return { score: 75, matched: [], missing: jobSkills };
+    }
+    const candSet = new Set(candidateSkillsList.map((s) => s.toLowerCase().trim()));
+    const matched = jobSkills.filter((s) => candSet.has(s.toLowerCase().trim()));
+    const missing = jobSkills.filter((s) => !candSet.has(s.toLowerCase().trim()));
+    const score = Math.min(100, Math.max(45, Math.round((matched.length / jobSkills.length) * 100)));
+    return { score, matched, missing };
+  };
+
+  const filteredAndSortedJobs = useMemo(() => {
+    let result = jobs.filter((job) => {
+      if (activeFilter === 'easily-apply') {
+        const isThru = !job.hiringType || job.hiringType === 'THRU_TALENTHIVE' || job.hiringType === 'HIRE_WITH_TALENTHIVE';
+        if (!isThru) return false;
+      } else if (activeFilter === 'direct') {
+        if (job.hiringType !== 'DIRECT' && job.hiringType !== 'DIRECT_HIRING') return false;
+      } else if (activeFilter === 'saved') {
+        if (!savedJobs.has(job.id)) return false;
+      } else if (activeFilter === 'remote') {
+        const loc = (job.companyLocation || '').toLowerCase();
+        const type = (job.opportunityType || '').toLowerCase();
+        if (!loc.includes('remote') && !type.includes('remote')) return false;
+      } else if (activeFilter === 'hybrid') {
+        const loc = (job.companyLocation || '').toLowerCase();
+        const type = (job.opportunityType || '').toLowerCase();
+        if (!loc.includes('hybrid') && !type.includes('hybrid')) return false;
+      } else if (activeFilter === 'fulltime') {
+        const type = (job.opportunityType || '').toLowerCase();
+        if (!type.includes('full') && !type.includes('fte')) return false;
+      }
+
+      if (activeSkillTag) {
+        const skills = extractJobSkills(job);
+        const hasSkill = skills.some((s) => s.toLowerCase() === activeSkillTag.toLowerCase());
+        if (!hasSkill) return false;
+      }
+
+      return true;
     });
-  };
 
-  // Filter jobs by active quick-filter chip
-  const filteredJobs = jobs.filter((job) => {
-    if (activeFilter === 'all') return true;
-    if (activeFilter === 'talenthive-official') {
-      return Boolean(
-        job.postedByAdmin ||
-        job.companyName?.trim()?.toLowerCase() === 'talenthive' ||
-        job.companyName?.trim()?.toLowerCase() === 'talenthive official'
-      );
+    if (sortBy === 'newest') {
+      result.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    } else if (sortBy === 'openings') {
+      result.sort((a, b) => (b.openings || 1) - (a.openings || 1));
+    } else if (sortBy === 'company') {
+      result.sort((a, b) => (a.companyName || '').localeCompare(b.companyName || ''));
+    } else if (sortBy === 'match') {
+      result.sort((a, b) => computeSkillMatch(b).score - computeSkillMatch(a).score);
     }
-    if (activeFilter === 'talenthive') {
-      return !job.hiringType || job.hiringType === 'THRU_TALENTHIVE' || job.hiringType === 'HIRE_WITH_TALENTHIVE' || job.hiringType === 'RECRUITER_LED';
-    }
-    if (activeFilter === 'direct') {
-      return job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING';
-    }
-    if (activeFilter === 'saved') {
-      return savedJobs.has(job.id);
-    }
-    if (activeFilter === 'remote') {
-      return (job.opportunityType || '').toLowerCase().includes('remote');
-    }
-    if (activeFilter === 'hybrid') {
-      return (job.opportunityType || '').toLowerCase().includes('hybrid');
-    }
-    if (activeFilter === 'fulltime') {
-      return (job.opportunityType || '').toLowerCase().includes('full-time');
-    }
-    return true;
-  });
+
+    return result;
+  }, [jobs, activeFilter, activeSkillTag, sortBy, savedJobs, candidateSkillsList]);
+
+  const isFiltersActive = searchQuery || searchLocation || activeFilter !== 'all' || activeSkillTag;
 
   return (
     <div style={{
-      maxWidth: '1240px',
+      maxWidth: '1320px',
       margin: '0 auto',
-      padding: '32px 20px 80px',
-      width: '100%',
+      padding: '24px 20px 80px',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      color: '#2d2d2d',
     }}>
-      {/* Toast Notification */}
+      {/* Toast Alert */}
       {toastMessage && (
         <div style={{
           position: 'fixed',
           bottom: '24px',
           right: '24px',
-          background: 'var(--primary-black)',
+          background: '#111827',
           color: '#ffffff',
           padding: '12px 20px',
-          borderRadius: 'var(--radius-full)',
-          boxShadow: 'var(--shadow-modal)',
-          fontSize: '0.88rem',
+          borderRadius: '8px',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+          fontSize: '0.875rem',
           fontWeight: 600,
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          animation: 'fadeIn 0.2s ease',
         }}>
-          <CheckCircle2 size={16} color="var(--accent-green)" />
+          <CheckCircle2 size={17} color="#ffffff" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Admin Exploration Mode Banner */}
+      {/* Admin Notice */}
       {isAdmin && (
         <div style={{
-          padding: '12px 18px',
-          borderRadius: 'var(--radius-sm)',
-          background: 'var(--bg-canvas)',
-          border: '1.5px solid var(--border-light)',
+          padding: '10px 16px',
+          borderRadius: '8px',
+          background: '#f8fafc',
+          border: '1px solid #e2e8f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '20px',
-          flexWrap: 'wrap',
-          gap: '10px'
+          marginBottom: '16px',
+          fontSize: '0.825rem',
+          color: '#475569',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            <Shield size={18} color="var(--primary-black)" />
-            <span><strong>Admin Exploration Mode:</strong> You are exploring public job listings. Applying, saving bookmarks, and submitting applications are disabled for administrator accounts.</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Shield size={16} color="#0f172a" />
+            <span><strong>Admin Exploration Mode:</strong> Browsing live candidate jobs in preview mode.</span>
           </div>
-          <span style={{
-            fontSize: '0.72rem',
-            fontWeight: 800,
-            padding: '3px 10px',
-            borderRadius: 'var(--radius-full)',
-            background: 'var(--primary-black)',
-            color: '#ffffff'
-          }}>
-            VIEW-ONLY PREVIEW
+          <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: '#0f172a', color: '#fff' }}>
+            PREVIEW ONLY
           </span>
         </div>
       )}
 
-      {/* Indeed-Style Dual Search Bar Header */}
-      <div style={{ marginBottom: '28px' }}>
+      {/* Search Header */}
+      <div style={{ marginBottom: '16px' }}>
         <form onSubmit={handleSearchSubmit} style={{
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
-          background: 'var(--bg-surface)',
-          borderRadius: 'var(--radius-md)',
-          boxShadow: 'var(--shadow-card)',
-          border: '1.5px solid var(--border-light)',
-          padding: '6px 8px',
-          gap: '8px',
+          background: '#ffffff',
+          borderRadius: '8px',
+          border: '1px solid #949494',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+          padding: '4px',
+          gap: '4px',
         }}>
-          {/* "What" input */}
+          {/* What Input */}
           <div style={{
-            flex: '1 1 300px',
+            flex: '1 1 360px',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
-            padding: '10px 14px',
+            gap: '10px',
+            padding: '8px 14px',
           }}>
-            <Search size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-            <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
-                What
-              </span>
-              <input
-                type="text"
-                placeholder="Job title, keywords, or company..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  border: 'none',
-                  outline: 'none',
-                  fontSize: '0.95rem',
-                  fontWeight: 600,
-                  color: 'var(--text-main)',
-                  width: '100%',
-                  background: 'transparent',
-                }}
-              />
-            </div>
+            <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#2d2d2d' }}>What</span>
+            <input
+              type="text"
+              placeholder="Job title, keywords, or company"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                border: 'none',
+                outline: 'none',
+                fontSize: '0.925rem',
+                color: '#2d2d2d',
+                width: '100%',
+                fontWeight: 450,
+                background: 'transparent',
+              }}
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(''); fetchJobs('', searchLocation); }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px', color: '#767676' }}
+              >
+                <X size={15} />
+              </button>
+            ) : (
+              <Search size={18} color="#767676" style={{ flexShrink: 0 }} />
+            )}
           </div>
 
-          {/* Divider */}
-          <div style={{ width: '1px', height: '36px', background: 'var(--border-light)' }} className="hide-mobile" />
+          <div style={{ width: '1px', height: '32px', background: '#d4d4d4' }} className="hide-mobile" />
 
-          {/* "Where" input */}
+          {/* Where Input */}
           <div style={{
-            flex: '1 1 240px',
+            flex: '1 1 280px',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
-            padding: '10px 14px',
+            gap: '10px',
+            padding: '8px 14px',
           }}>
-            <MapPin size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-            <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
-                Where
-              </span>
-              <input
-                type="text"
-                placeholder="City, region, or 'Remote'..."
-                value={searchLocation}
-                onChange={(e) => setSearchLocation(e.target.value)}
-                style={{
-                  border: 'none',
-                  outline: 'none',
-                  fontSize: '0.95rem',
-                  fontWeight: 600,
-                  color: 'var(--text-main)',
-                  width: '100%',
-                  background: 'transparent',
-                }}
-              />
-            </div>
+            <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#2d2d2d' }}>Where</span>
+            <input
+              type="text"
+              placeholder='City, state, or "remote"'
+              value={searchLocation}
+              onChange={(e) => setSearchLocation(e.target.value)}
+              style={{
+                border: 'none',
+                outline: 'none',
+                fontSize: '0.925rem',
+                color: '#2d2d2d',
+                width: '100%',
+                fontWeight: 450,
+                background: 'transparent',
+              }}
+            />
+            {searchLocation ? (
+              <button
+                type="button"
+                onClick={() => { setSearchLocation(''); fetchJobs(searchQuery, ''); }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px', color: '#767676' }}
+              >
+                <X size={15} />
+              </button>
+            ) : (
+              <MapPin size={18} color="#767676" style={{ flexShrink: 0 }} />
+            )}
           </div>
 
-          {/* Search Button */}
+          {/* Find Jobs Button */}
           <button
             type="submit"
-            className="btn btn-primary"
             style={{
-              padding: '14px 28px',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '0.92rem',
+              padding: '12px 28px',
+              borderRadius: '8px',
+              background: '#111827',
+              color: '#ffffff',
+              border: 'none',
+              fontSize: '0.95rem',
               fontWeight: 700,
-              minWidth: '130px',
+              cursor: 'pointer',
+              transition: 'background 0.15s ease',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = '#27272a'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = '#111827'; }}
           >
-            Find jobs
+            <span>Find jobs</span>
           </button>
         </form>
 
@@ -399,38 +498,115 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '12px',
-          marginTop: '16px',
+          gap: '8px',
+          marginTop: '12px',
         }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
             {FILTER_PILLS.filter((pill) => !isAdmin || pill.id !== 'saved').map((pill) => {
               const active = activeFilter === pill.id;
+              let count = null;
+              if (pill.id === 'all') count = jobs.length;
+              if (pill.id === 'saved' && savedJobs.size > 0) count = savedJobs.size;
+
               return (
                 <button
                   key={pill.id}
                   onClick={() => setActiveFilter(pill.id)}
                   style={{
-                    border: '1px solid',
-                    borderColor: active ? 'var(--primary-black)' : 'var(--border-light)',
-                    background: active ? 'var(--primary-black)' : 'var(--bg-surface)',
-                    color: active ? '#ffffff' : 'var(--text-secondary)',
-                    fontWeight: 600,
-                    fontSize: '0.82rem',
                     padding: '6px 14px',
-                    borderRadius: 'var(--radius-full)',
+                    borderRadius: '8px',
+                    border: active ? '1px solid #111827' : '1px solid #d4d4d4',
+                    background: active ? '#111827' : '#ffffff',
+                    color: active ? '#ffffff' : '#2d2d2d',
+                    fontWeight: active ? 700 : 500,
+                    fontSize: '0.85rem',
                     cursor: 'pointer',
-                    transition: 'var(--transition-fast)',
-                    boxShadow: active ? '0 2px 8px rgba(0,0,0,0.1)' : 'var(--shadow-sm)',
+                    transition: 'all 0.12s ease',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
                   }}
                 >
-                  {pill.label}
+                  <span>{pill.label}</span>
+                  {count !== null && (
+                    <span style={{
+                      fontSize: '0.72rem',
+                      padding: '1px 6px',
+                      borderRadius: '9999px',
+                      background: active ? 'rgba(255,255,255,0.25)' : '#f3f4f6',
+                      color: active ? '#ffffff' : '#666',
+                      fontWeight: 600,
+                    }}>
+                      {count}
+                    </span>
+                  )}
                 </button>
               );
             })}
+
+            {activeSkillTag && (
+              <span style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '5px 12px',
+                borderRadius: '8px',
+                background: '#f4f4f5',
+                color: '#18181b',
+                border: '1px solid #e4e4e7',
+                fontSize: '0.825rem',
+                fontWeight: 600,
+              }}>
+                <span>Skill: {activeSkillTag}</span>
+                <X size={13} style={{ cursor: 'pointer' }} onClick={() => setActiveSkillTag('')} />
+              </span>
+            )}
+
+            {isFiltersActive && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '0.825rem',
+                  color: '#52525b',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  textDecoration: 'underline',
+                  padding: '4px 6px',
+                }}
+              >
+                Reset filters
+              </button>
+            )}
           </div>
 
-          <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-            {filteredJobs.length} {filteredJobs.length === 1 ? 'job opportunity' : 'job opportunities'} found
+          {/* Result Count and Sorting */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', color: '#595959' }}>
+            <span>{filteredAndSortedJobs.length} jobs</span>
+            <span>•</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <ArrowUpDown size={12} color="#595959" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  fontWeight: 600,
+                  color: '#18181b',
+                  cursor: 'pointer',
+                  outline: 'none',
+                  fontSize: '0.825rem',
+                }}
+              >
+                <option value="newest">Sort by: Date</option>
+                <option value="match">Sort by: Relevance</option>
+                <option value="openings">Sort by: Openings</option>
+                <option value="company">Sort by: Company</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -439,20 +615,22 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
       {error && (
         <div style={{
           padding: '14px 18px',
-          borderRadius: 'var(--radius-sm)',
-          background: 'var(--accent-red-subtle)',
-          color: 'var(--accent-red)',
-          marginBottom: '20px',
+          borderRadius: '8px',
+          background: '#fef2f2',
+          color: '#b91c1c',
+          border: '1px solid #fecaca',
+          marginBottom: '16px',
           display: 'flex',
           alignItems: 'center',
           gap: '10px',
+          fontSize: '0.85rem',
         }}>
-          <AlertCircle size={18} />
+          <AlertCircle size={16} />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Loading State */}
+      {/* Loading state */}
       {loading ? (
         <div style={{
           minHeight: '45vh',
@@ -460,52 +638,69 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '14px',
+          gap: '12px',
         }}>
-          <div className="spinner" style={{ width: '36px', height: '36px', borderWidth: '3px' }} />
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>Discovering active opportunities on TalentHive...</span>
+          <div className="spinner" style={{ width: '36px', height: '36px' }} />
+          <span style={{ color: '#595959', fontSize: '0.9rem' }}>Searching job opportunities...</span>
         </div>
-      ) : filteredJobs.length === 0 ? (
-        <div className="card-white" style={{
-          padding: '60px 20px',
+      ) : filteredAndSortedJobs.length === 0 ? (
+        <div style={{
+          background: '#fff',
+          border: '1px solid #d4d4d4',
+          borderRadius: '8px',
+          padding: '48px 24px',
           textAlign: 'center',
+          marginTop: '16px',
         }}>
-          <Briefcase size={40} style={{ opacity: 0.35, marginBottom: '14px' }} />
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '6px' }}>No matches found</h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', maxWidth: '420px', margin: '0 auto 20px' }}>
-            We couldn't find active requisitions matching "{searchQuery || activeFilter}". Try adjusting keywords, removing location filters, or explore all opportunities.
+          <Briefcase size={42} color="#767676" style={{ margin: '0 auto 12px' }} />
+          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#2d2d2d', margin: '0 0 6px 0' }}>
+            No jobs match your search
+          </h3>
+          <p style={{ color: '#595959', fontSize: '0.875rem', maxWidth: '420px', margin: '0 auto 18px', lineHeight: 1.5 }}>
+            Try checking your spelling, removing filter keywords, or searching for broader terms.
           </p>
           <button
-            onClick={() => {
-              setSearchQuery('');
-              setSearchLocation('');
-              setActiveFilter('all');
-              fetchJobs('', '');
+            onClick={handleClearFilters}
+            style={{
+              padding: '8px 20px',
+              borderRadius: '8px',
+              background: '#111827',
+              color: '#fff',
+              border: 'none',
+              fontWeight: 600,
+              fontSize: '0.85rem',
+              cursor: 'pointer',
             }}
-            className="btn btn-secondary"
-            style={{ padding: '8px 20px', fontSize: '0.86rem' }}
           >
-            Reset Filters
+            Clear all filters
           </button>
         </div>
       ) : (
-        /* Indeed-Style Master-Detail Split Screen */
+        /* Indeed Master-Detail Split Pane Layout */
         <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: '24px',
-          alignItems: 'start',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '20px',
+          marginTop: '8px',
         }}>
-          {/* Left Column: Job Cards Feed */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {filteredJobs.map((job) => {
+          {/* ========================================================================= */}
+          {/* LEFT COLUMN: Job Card Feed (~450px width)                                */}
+          {/* ========================================================================= */}
+          <div style={{
+            flex: '0 0 450px',
+            maxWidth: '470px',
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}>
+            {filteredAndSortedJobs.map((job) => {
               const isSelected = selectedJob?.id === job.id;
               const isSaved = savedJobs.has(job.id);
               const isApplied = appliedJobs.has(job.id);
-              const isThruTalentHive = Boolean(
+              const isEasilyApply = Boolean(
                 job.postedByAdmin ||
                 job.companyName?.trim()?.toLowerCase() === 'talenthive' ||
-                job.companyName?.trim()?.toLowerCase() === 'talenthive official' ||
                 job.hiringType === 'THRU_TALENTHIVE' ||
                 job.hiringType === 'HIRE_WITH_TALENTHIVE'
               );
@@ -513,875 +708,828 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
               return (
                 <div
                   key={job.id}
-                  onClick={() => setSelectedJob(job)}
+                  onClick={() => handleSelectJob(job)}
                   style={{
-                    padding: '22px 24px',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'var(--bg-surface)',
-                    border: isSelected ? '2px solid var(--primary-black)' : '1px solid var(--border-light)',
-                    boxShadow: isSelected ? 'var(--shadow-card-hover)' : 'var(--shadow-sm)',
+                    background: '#ffffff',
+                    border: isSelected ? '2px solid #0f172a' : '1px solid #d4d4d4',
+                    borderRadius: '8px',
+                    padding: '16px 20px',
+                    boxShadow: isSelected ? '0 4px 14px rgba(15, 23, 42, 0.08)' : '0 1px 3px rgba(0,0,0,0.04)',
                     cursor: 'pointer',
-                    transition: 'var(--transition-fast)',
+                    transition: 'all 0.12s ease',
                     position: 'relative',
                   }}
+                  onMouseEnter={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.borderColor = '#949494';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.borderColor = '#d4d4d4';
+                    }
+                  }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                    <div>
-                      {/* Urgently Hiring / New Pill / Hiring Type */}
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
-                        <span style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: 'var(--radius-full)',
-                          background: 'var(--bg-canvas)',
-                          color: 'var(--text-secondary)',
-                          border: '1px solid var(--border-light)',
-                        }}>
-                          Actively Recruiting
-                        </span>
+                  {/* Top Bar: Job Title + Bookmark */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '4px' }}>
+                    <h2 style={{
+                      fontSize: '1.18rem',
+                      fontWeight: 700,
+                      color: '#0f172a',
+                      lineHeight: 1.3,
+                      margin: 0,
+                      letterSpacing: '-0.01em',
+                    }}>
+                      {job.title}
+                    </h2>
 
-                        {Boolean(job.postedByAdmin || job.companyName?.trim()?.toLowerCase() === 'talenthive' || job.companyName?.trim()?.toLowerCase() === 'talenthive official') ? (
-                          <>
-                            <span style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 800,
-                              padding: '2px 8px',
-                              borderRadius: 'var(--radius-full)',
-                              background: 'var(--primary-black)',
-                              color: '#ffffff',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}>
-                              <Sparkles size={11} color="#facc15" />
-                              TalentHive Official
-                            </span>
-                            <span style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: 'var(--radius-full)',
-                              background: '#eff6ff',
-                              color: '#1d4ed8',
-                              border: '1px solid #bfdbfe',
-                            }}>
-                              Direct on Platform
-                            </span>
-                          </>
-                        ) : (job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
-                          <span style={{
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-full)',
-                            background: '#f1f5f9',
-                            color: '#334155',
-                            border: '1px solid #cbd5e1',
-                          }}>
-                            Direct Hiring
-                          </span>
-                        ) : (
-                          <span style={{
-                            fontSize: '0.68rem',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-full)',
-                            background: '#eff6ff',
-                            color: '#1d4ed8',
-                            border: '1px solid #bfdbfe',
-                          }}>
-                            Thru TalentHive
-                          </span>
-                        )}
-
-                        {isApplied && (
-                          <span style={{
-                            fontSize: '0.7rem',
-                            fontWeight: 800,
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-full)',
-                            background: 'var(--accent-green-subtle)',
-                            color: 'var(--accent-green)',
-                            border: '1px solid rgba(16, 185, 129, 0.3)',
-                          }}>
-                            ✓ Applied {applicationsMap.get(job.id)?.status ? `• ${applicationsMap.get(job.id).status.replace(/_/g, ' ')}` : ''}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 style={{
-                        fontSize: '1.15rem',
-                        fontWeight: 800,
-                        color: 'var(--primary-black)',
-                        lineHeight: 1.3,
-                        marginBottom: '4px',
-                      }}>
-                        {job.title}
-                      </h3>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                        <span style={{ fontWeight: 700, color: isThruTalentHive ? 'var(--primary-black)' : 'var(--text-secondary)' }}>
-                          {isThruTalentHive ? 'TalentHive' : (job.companyName || 'Verified Employer')}
-                        </span>
-                        {isThruTalentHive && job.clientCompanyName && (
-                          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                            (for {job.clientCompanyName})
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Bookmark Action */}
                     <button
                       onClick={(e) => handleToggleSaveJob(e, job.id)}
-                      className="icon-btn"
-                      title={isSaved ? 'Remove bookmark' : 'Save job'}
+                      title={isSaved ? 'Saved job' : 'Save job'}
                       style={{
-                        width: '34px',
-                        height: '34px',
-                        borderRadius: '10px',
-                        color: isSaved ? 'var(--primary-black)' : 'var(--text-muted)',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '4px',
+                        color: isSaved ? '#0f172a' : '#767676',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
                       }}
                     >
-                      {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+                      {isSaved ? <BookmarkCheck size={18} color="#0f172a" /> : <Bookmark size={18} />}
                     </button>
                   </div>
 
-                  {/* Metadata Tags (Indeed-Style) */}
-                  <div style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '6px',
-                    margin: '12px 0 14px',
-                    fontSize: '0.76rem',
-                  }}>
+                  {/* Company Name (Real data, no fake ratings) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 600, color: '#2d2d2d' }}>
+                      {job.companyName || 'TalentHive'}
+                    </span>
+                    <CheckCircle2 size={14} color="#15803d" />
+                  </div>
+
+                  {/* Location & Department */}
+                  <div style={{ fontSize: '0.85rem', color: '#595959', marginBottom: '10px' }}>
+                    {job.companyLocation || 'Remote / Flexible'} {job.department ? `• ${job.department}` : ''}
+                  </div>
+
+                  {/* Real Metadata Badges (Only show fields that exist!) */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginBottom: '10px' }}>
+                    {/* Salary only if actually entered */}
+                    {job.salary && (
+                      <span style={{
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        color: '#2d2d2d',
+                        background: '#f3f4f6',
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                      }}>
+                        {job.salary}
+                      </span>
+                    )}
+
+                    {/* Job Type */}
                     {job.opportunityType && (
                       <span style={{
-                        padding: '4px 10px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--bg-canvas)',
-                        border: '1px solid var(--border-light)',
-                        fontWeight: 600,
-                        color: 'var(--text-main)',
+                        fontSize: '0.8rem',
+                        fontWeight: 500,
+                        color: '#595959',
+                        background: '#f3f4f6',
+                        padding: '3px 8px',
+                        borderRadius: '4px',
                       }}>
                         {job.opportunityType}
                       </span>
                     )}
 
-                    {job.department && (
+                    {/* Openings count */}
+                    {job.openings > 1 && (
                       <span style={{
-                        padding: '4px 10px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--bg-canvas)',
-                        border: '1px solid var(--border-light)',
-                        fontWeight: 600,
-                        color: 'var(--text-secondary)',
+                        fontSize: '0.8rem',
+                        fontWeight: 500,
+                        color: '#595959',
+                        background: '#f3f4f6',
+                        padding: '3px 8px',
+                        borderRadius: '4px',
                       }}>
-                        {job.department}
+                        {job.openings} Openings
                       </span>
                     )}
 
-                    {job.openings && (
+                    {/* Easily Apply Badge */}
+                    {isEasilyApply ? (
                       <span style={{
-                        padding: '4px 10px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--accent-green-subtle)',
-                        color: 'var(--accent-green)',
+                        fontSize: '0.78rem',
                         fontWeight: 700,
+                        color: '#0f172a',
+                        background: '#f4f4f5',
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
                       }}>
-                        {job.openings} {job.openings === 1 ? 'Opening' : 'Openings'}
+                        <Zap size={11} fill="#0f172a" />
+                        <span>Thru TalentHive</span>
+                      </span>
+                    ) : (
+                      <span style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 500,
+                        color: '#595959',
+                        background: '#f3f4f6',
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                      }}>
+                        Direct Apply
+                      </span>
+                    )}
+
+                    {isApplied && (
+                      <span style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        color: '#15803d',
+                        background: '#dcfce7',
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                      }}>
+                        <Check size={12} />
+                        <span>Applied</span>
                       </span>
                     )}
                   </div>
 
-                  {/* Description Snippet */}
-                  <p style={{
-                    fontSize: '0.84rem',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.5,
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                    marginBottom: '14px',
-                  }}>
-                    {job.jobDescription}
-                  </p>
+                  {/* Real Description Snippet from Job Post */}
+                  {job.jobDescription && (
+                    <p style={{
+                      margin: '0 0 10px 0',
+                      fontSize: '0.84rem',
+                      color: '#555',
+                      lineHeight: 1.45,
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}>
+                      {job.jobDescription}
+                    </p>
+                  )}
 
+                  {/* Card Footer */}
                   <div style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    fontSize: '0.76rem',
-                    color: 'var(--text-muted)',
-                    paddingTop: '12px',
-                    borderTop: '1px solid var(--border-subtle)',
+                    fontSize: '0.75rem',
+                    color: '#767676',
+                    paddingTop: '6px',
+                    borderTop: '1px solid #f2f2f2',
                   }}>
-                    <span>Posted {job.postedAt ? new Date(job.postedAt).toLocaleDateString() : 'Recently'}</span>
-                    {isAdmin ? (
-                      <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>View Details →</span>
-                    ) : isApplied ? (
-                      <span style={{ fontWeight: 700, color: '#15803d' }}>View Application →</span>
-                    ) : (job.hiringType === 'DIRECT' || job.hiringType === 'DIRECT_HIRING') ? (
-                      <span style={{ fontWeight: 700, color: 'var(--primary-black)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                        <span>Apply on employer site</span>
-                        <ExternalLink size={11} />
-                      </span>
-                    ) : (
-                      <span style={{ fontWeight: 700, color: 'var(--primary-black)' }}>Apply on TalentHive →</span>
-                    )}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span>Active {job.createdAt ? new Date(job.createdAt).toLocaleDateString() : 'today'}</span>
+                      {job.openings > 1 && (
+                        <span>• Hiring {job.openings} candidates</span>
+                      )}
+                    </span>
+
+                    <span style={{
+                      fontWeight: 600,
+                      color: '#0f172a',
+                      fontSize: '0.78rem',
+                    }}>
+                      {isApplied ? 'Application Status' : 'View details'}
+                    </span>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Right Column: Detailed Job View (Sticky Pane) */}
+          {/* ========================================================================= */}
+          {/* RIGHT COLUMN: Real Job Details Reading Pane                              */}
+          {/* ========================================================================= */}
           {selectedJob && (
-            <div style={{
-              position: 'sticky',
-              top: '90px',
-              background: 'var(--bg-surface)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--border-light)',
-              boxShadow: 'var(--shadow-card)',
-              padding: '32px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '24px',
-              maxHeight: 'calc(100vh - 120px)',
-              overflowY: 'auto',
-            }}>
-              {/* Header */}
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                  <span style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    padding: '3px 10px',
-                    borderRadius: 'var(--radius-full)',
-                    background: 'var(--accent-green-subtle)',
-                    color: 'var(--accent-green)',
-                  }}>
-                    Verified Opportunity
-                  </span>
-
-                  {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official') ? (
-                    <>
-                      <span style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 800,
-                        padding: '3px 10px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--primary-black)',
-                        color: '#ffffff',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}>
-                        <Sparkles size={12} color="#facc15" />
-                        TalentHive Official Listing
-                      </span>
-                      <span style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        padding: '3px 10px',
-                        borderRadius: 'var(--radius-full)',
-                        background: '#eff6ff',
-                        color: '#1d4ed8',
-                        border: '1px solid #bfdbfe',
-                      }}>
-                        Direct on Platform • 1-Click Apply
-                      </span>
-                    </>
-                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      padding: '3px 10px',
-                      borderRadius: 'var(--radius-full)',
-                      background: '#f1f5f9',
-                      color: '#334155',
-                      border: '1px solid #cbd5e1',
-                    }}>
-                      Direct Hiring • Employer Site
-                    </span>
-                  ) : (
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      padding: '3px 10px',
-                      borderRadius: 'var(--radius-full)',
-                      background: '#eff6ff',
-                      color: '#1d4ed8',
-                      border: '1px solid #bfdbfe',
-                    }}>
-                      Thru TalentHive • 1-Click Apply
-                    </span>
-                  )}
-
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Requisition #{selectedJob.id}
-                  </span>
-                </div>
-
-                <h2 style={{
-                  fontSize: '1.65rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.025em',
-                  color: 'var(--primary-black)',
-                  lineHeight: 1.25,
-                  marginBottom: '8px',
-                }}>
-                  {selectedJob.title}
-                </h2>
-
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontSize: '1.02rem',
-                  fontWeight: 600,
-                  color: 'var(--text-secondary)',
-                  marginBottom: '16px',
-                }}>
-                  <Building2 size={18} />
-                  <span>
-                    {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official' || selectedJob.hiringType === 'THRU_TALENTHIVE' || selectedJob.hiringType === 'HIRE_WITH_TALENTHIVE')
-                      ? 'TalentHive'
-                      : (selectedJob.companyName || 'Verified Employer')}
-                    {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official' || selectedJob.hiringType === 'THRU_TALENTHIVE' || selectedJob.hiringType === 'HIRE_WITH_TALENTHIVE') && selectedJob.clientCompanyName && (
-                      <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginLeft: '6px' }}>
-                        (for {selectedJob.clientCompanyName})
-                      </span>
-                    )}
-                  </span>
-                </div>
-
-                {/* TalentHive Official Listing Notice Card */}
-                {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official') && (
-                  <div style={{
-                    padding: '14px 18px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--bg-canvas)',
-                    border: '1.5px solid var(--primary-black)',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '12px',
-                    marginBottom: '18px',
-                  }}>
-                    <ShieldCheck size={20} color="var(--primary-black)" style={{ marginTop: '2px', flexShrink: 0 }} />
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--primary-black)', marginBottom: '2px' }}>
-                        Direct Requisition from TalentHive
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                        This position is posted directly by the TalentHive administration team. Applications submitted here are received and reviewed directly on TalentHive with priority status updates.
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* State Sync: If Already Applied, show prominent status banner */}
-                {appliedJobs.has(selectedJob.id) && (
-                  <div style={{
-                    padding: '14px 18px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: '#f0fdf4',
-                    border: '1.5px solid #86efac',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                    marginBottom: '18px',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <CheckCircle2 size={18} color="#15803d" />
-                      <div>
-                        <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#166534' }}>
-                          You applied for this position {applicationsMap.get(selectedJob.id)?.appliedAt ? `on ${new Date(applicationsMap.get(selectedJob.id).appliedAt).toLocaleDateString()}` : ''}
-                        </div>
-                        <div style={{ fontSize: '0.78rem', color: '#15803d', fontWeight: 500 }}>
-                          Current Status: <strong>{applicationsMap.get(selectedJob.id)?.status?.replace(/_/g, ' ') || 'UNDER REVIEW'}</strong>
-                        </div>
-                      </div>
-                    </div>
-                    {onNavigateToApplications && (
-                      <button
-                        onClick={onNavigateToApplications}
-                        className="btn btn-secondary"
-                        style={{ padding: '6px 14px', fontSize: '0.78rem', background: '#ffffff', color: '#15803d', borderColor: '#86efac' }}
-                      >
-                        <span>View in Tracker →</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {/* Primary Actions (Indeed-Style Hiring Type CTAs) */}
-                {isAdmin ? (
-                  <div style={{
-                    padding: '14px 18px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--bg-canvas)',
-                    border: '1.5px solid var(--border-light)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                    width: '100%',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                      <Shield size={18} color="var(--primary-black)" />
-                      <span><strong>Admin Preview Mode:</strong> Applying and saving are disabled. You can review all details, descriptions, and employer links.</span>
-                    </div>
-                    {selectedJob.externalApplyUrl && (
-                      <a
-                        href={selectedJob.externalApplyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-secondary"
-                        style={{ padding: '7px 14px', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                      >
-                        <span>Inspect External ATS Link</span>
-                        <ExternalLink size={13} />
-                      </a>
-                    )}
-                  </div>
-                ) : (
-                  <>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      {appliedJobs.has(selectedJob.id) ? (
-                        <button
-                          disabled
-                          className="btn btn-primary"
-                          style={{
-                            padding: '12px 28px',
-                            fontSize: '0.92rem',
-                            borderRadius: 'var(--radius-full)',
-                            fontWeight: 700,
-                            opacity: 0.75,
-                            cursor: 'default',
-                          }}
-                        >
-                          <Check size={16} />
-                          <span>Application Submitted</span>
-                        </button>
-                      ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
-                        <button
-                          onClick={() => {
-                            if (selectedJob.externalApplyUrl) {
-                              window.open(selectedJob.externalApplyUrl, '_blank', 'noopener,noreferrer');
-                            } else {
-                              showToast('Direct employer ATS URL not configured');
-                            }
-                          }}
-                          className="btn btn-primary"
-                          style={{
-                            padding: '12px 28px',
-                            fontSize: '0.92rem',
-                            borderRadius: 'var(--radius-full)',
-                            fontWeight: 700,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                          }}
-                        >
-                          <span>Apply on employer site</span>
-                          <ExternalLink size={15} />
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleOpenApplyModal(selectedJob)}
-                          className="btn btn-primary"
-                          style={{
-                            padding: '12px 28px',
-                            fontSize: '0.92rem',
-                            borderRadius: 'var(--radius-full)',
-                            fontWeight: 700,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                          }}
-                        >
-                          <Send size={15} />
-                          <span>
-                            {Boolean(selectedJob.postedByAdmin || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive' || selectedJob.companyName?.trim()?.toLowerCase() === 'talenthive official')
-                              ? 'Apply on TalentHive (Direct)'
-                              : 'Apply on TalentHive'}
-                          </span>
-                        </button>
-                      )}
-
-                      <button
-                        onClick={(e) => handleToggleSaveJob(e, selectedJob.id)}
-                        className="btn btn-secondary"
-                        style={{ padding: '12px 18px', fontSize: '0.9rem' }}
-                      >
-                        {savedJobs.has(selectedJob.id) ? (
-                          <>
-                            <BookmarkCheck size={16} color="var(--primary-black)" />
-                            <span>Saved</span>
-                          </>
-                        ) : (
-                          <>
-                            <Bookmark size={16} />
-                            <span>Save</span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        onClick={() => handleShareJob(selectedJob)}
-                        className="icon-btn"
-                        title="Share opening"
-                        style={{ width: '42px', height: '42px', borderRadius: '50%' }}
-                      >
-                        <Share2 size={16} />
-                      </button>
-                    </div>
-
-                    {/* Subtext explaining hiring model */}
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '10px' }}>
-                      {appliedJobs.has(selectedJob.id) ? (
-                        <span>Your application is currently active. You can track progress or review callbacks in your tracker.</span>
-                      ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
-                        <span>Direct hiring: Clicking will take you to {selectedJob.companyName}'s official career portal or ATS to complete your application.</span>
-                      ) : (
-                        <span>Thru TalentHive: 1-click application handled completely inside TalentHive with your verified candidate profile and selected resume.</span>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Highlights Metric Grid */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                gap: '12px',
-                padding: '18px',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-canvas)',
-                border: '1px solid var(--border-light)',
-              }}>
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>Schedule / Mode</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, marginTop: '2px' }}>
-                    {selectedJob.opportunityType || 'Full-time'}
-                  </div>
-                </div>
-
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>Department</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, marginTop: '2px' }}>
-                    {selectedJob.department || 'General'}
-                  </div>
-                </div>
-
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>Open Positions</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, marginTop: '2px' }}>
-                    {selectedJob.openings || 1} Openings
-                  </div>
-                </div>
-              </div>
-
-              {/* Full Job Description */}
-              <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '10px', color: 'var(--text-main)' }}>
-                  Job Description & Qualifications
-                </h3>
-                <div style={{
-                  fontSize: '0.9rem',
-                  lineHeight: 1.65,
-                  color: 'var(--text-secondary)',
-                  whiteSpace: 'pre-line',
-                }}>
-                  {selectedJob.jobDescription}
-                </div>
-              </div>
-
-              {/* Company Info Footer Box */}
-              <div style={{
-                padding: '20px',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-canvas)',
-                border: '1px solid var(--border-light)',
+            <div
+              ref={detailPaneRef}
+              style={{
+                flex: '1 1 0',
+                minWidth: '500px',
+                position: 'sticky',
+                top: '20px',
+                maxHeight: 'calc(100vh - 40px)',
+                overflowY: 'auto',
+                background: '#ffffff',
+                border: '1px solid #d4d4d4',
+                borderRadius: '12px',
+                boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
+                padding: '28px 32px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '8px',
+                gap: '24px',
+              }}
+            >
+              {/* Header Box */}
+              <div style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '20px' }}>
+                <h1 style={{
+                  fontSize: '1.65rem',
+                  fontWeight: 700,
+                  color: '#111827',
+                  margin: '0 0 6px 0',
+                  lineHeight: 1.25,
+                  letterSpacing: '-0.02em',
+                }}>
+                  {selectedJob.title}
+                </h1>
+
+                {/* Company & Location Info */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1rem', marginBottom: '4px', flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 700, color: '#0f172a' }}>
+                    {selectedJob.companyName || 'TalentHive'}
+                  </span>
+                  <CheckCircle2 size={16} color="#15803d" />
+                  <span style={{ color: '#595959' }}>•</span>
+                  <span style={{ color: '#595959' }}>{selectedJob.companyLocation || 'Remote / Flexible'}</span>
+                </div>
+
+                <div style={{ fontSize: '0.875rem', color: '#595959', marginBottom: '18px' }}>
+                  Department: <strong>{selectedJob.department || 'General'}</strong>
+                  {selectedJob.jobRole ? ` • Role: ${selectedJob.jobRole}` : ''}
+                  {` • Requisition #${selectedJob.id}`}
+                </div>
+
+                {/* Action Buttons Row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  {isAdmin ? (
+                    <span style={{ fontSize: '0.85rem', color: '#767676', fontStyle: 'italic' }}>
+                      Admin View Mode
+                    </span>
+                  ) : appliedJobs.has(selectedJob.id) ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '0.9rem',
+                        fontWeight: 700,
+                        color: '#15803d',
+                        background: '#dcfce7',
+                        padding: '10px 18px',
+                        borderRadius: '8px',
+                        border: '1px solid #bbf7d0',
+                      }}>
+                        <Check size={16} />
+                        <span>Applied on {applicationsMap.get(selectedJob.id)?.appliedAt ? new Date(applicationsMap.get(selectedJob.id).appliedAt).toLocaleDateString() : 'TalentHive'}</span>
+                      </span>
+
+                      {onNavigateToApplications && (
+                        <button
+                          onClick={onNavigateToApplications}
+                          style={{
+                            background: '#ffffff',
+                            border: '1px solid #d4d4d4',
+                            color: '#0f172a',
+                            fontWeight: 700,
+                            padding: '10px 16px',
+                            borderRadius: '8px',
+                            fontSize: '0.875rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          View in Application Tracker &rarr;
+                        </button>
+                      )}
+                    </div>
+                  ) : (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') ? (
+                    <button
+                      onClick={() => {
+                        if (selectedJob.externalApplyUrl) {
+                          window.open(selectedJob.externalApplyUrl, '_blank', 'noopener,noreferrer');
+                        } else {
+                          showToast('Employer career portal link not specified');
+                        }
+                      }}
+                      style={{
+                        background: '#111827',
+                        color: '#ffffff',
+                        border: 'none',
+                        padding: '12px 28px',
+                        borderRadius: '8px',
+                        fontWeight: 700,
+                        fontSize: '0.95rem',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                      }}
+                    >
+                      <span>Apply on company site</span>
+                      <ExternalLink size={15} />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleOpenApplyModal(selectedJob)}
+                      style={{
+                        background: '#111827',
+                        color: '#ffffff',
+                        border: 'none',
+                        padding: '12px 28px',
+                        borderRadius: '8px',
+                        fontWeight: 700,
+                        fontSize: '0.95rem',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                      }}
+                    >
+                      <Zap size={16} fill="#ffffff" />
+                      <span>Apply now</span>
+                    </button>
+                  )}
+
+                  {/* Bookmark Button */}
+                  <button
+                    onClick={(e) => handleToggleSaveJob(e, selectedJob.id)}
+                    title={savedJobs.has(selectedJob.id) ? 'Saved' : 'Save job'}
+                    style={{
+                      background: savedJobs.has(selectedJob.id) ? '#f4f4f5' : '#ffffff',
+                      border: '1px solid #d4d4d4',
+                      padding: '10px',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      color: savedJobs.has(selectedJob.id) ? '#0f172a' : '#595959',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {savedJobs.has(selectedJob.id) ? <BookmarkCheck size={20} color="#0f172a" /> : <Bookmark size={20} />}
+                  </button>
+
+                  {/* Share Button */}
+                  <button
+                    onClick={() => handleShareJob(selectedJob)}
+                    title="Share this job"
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #d4d4d4',
+                      padding: '10px',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      color: '#595959',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Share2 size={19} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Job Details Section (Real attributes only) */}
+              <div style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '20px' }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#111827', margin: '0 0 14px 0' }}>
+                  Job details
+                </h3>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {/* Pay - Only if actually present on the job */}
+                  {selectedJob.salary && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <Briefcase size={18} color="#595959" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#111827' }}>Compensation</div>
+                        <div style={{
+                          display: 'inline-block',
+                          background: '#f3f4f6',
+                          padding: '3px 8px',
+                          borderRadius: '4px',
+                          fontWeight: 600,
+                          fontSize: '0.85rem',
+                          marginTop: '4px',
+                          color: '#111827',
+                        }}>
+                          {selectedJob.salary}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Job type */}
+                  {selectedJob.opportunityType && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <FileText size={18} color="#595959" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#111827' }}>Job type</div>
+                        <div style={{
+                          display: 'inline-block',
+                          background: '#f3f4f6',
+                          padding: '3px 8px',
+                          borderRadius: '4px',
+                          fontWeight: 500,
+                          fontSize: '0.85rem',
+                          marginTop: '4px',
+                          color: '#111827',
+                        }}>
+                          {selectedJob.opportunityType}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Department */}
+                  {selectedJob.department && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <Building2 size={18} color="#595959" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#111827' }}>Department</div>
+                        <div style={{ fontSize: '0.875rem', color: '#444', marginTop: '2px' }}>
+                          {selectedJob.department}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Role / Position */}
+                  {selectedJob.jobRole && selectedJob.jobRole !== selectedJob.title && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <Award size={18} color="#595959" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#111827' }}>Job Role</div>
+                        <div style={{ fontSize: '0.875rem', color: '#444', marginTop: '2px' }}>
+                          {selectedJob.jobRole}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Location */}
+                  {selectedJob.companyLocation && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <MapPin size={18} color="#595959" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#111827' }}>Location</div>
+                        <div style={{ fontSize: '0.875rem', color: '#444', marginTop: '2px' }}>
+                          {selectedJob.companyLocation}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Positions Available */}
+                  {selectedJob.openings && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <Users size={18} color="#595959" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#111827' }}>Open Positions</div>
+                        <div style={{ fontSize: '0.875rem', color: '#444', marginTop: '2px' }}>
+                          {selectedJob.openings} {selectedJob.openings === 1 ? 'Opening' : 'Openings'}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Profile Match Section (Real candidate skills vs real job keywords) */}
+              {user?.role === 'CANDIDATE' && (() => {
+                const match = computeSkillMatch(selectedJob);
+                const skills = extractJobSkills(selectedJob);
+                if (!skills.length) return null;
+
+                return (
+                  <div style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '20px' }}>
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#111827', margin: '0 0 10px 0' }}>
+                      Profile match
+                    </h3>
+                    <div style={{
+                      padding: '14px 18px',
+                      borderRadius: '8px',
+                      background: '#f8fafc',
+                      border: '1px solid #e2e8f0',
+                      marginBottom: '14px',
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.925rem', color: '#0f172a' }}>
+                          {match.score}% match with your candidate profile
+                        </span>
+                        <span style={{ fontSize: '0.8rem', color: '#166534', fontWeight: 700 }}>
+                          {match.matched.length} of {skills.length} matched
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                        {skills.map((s) => {
+                          const isMatched = match.matched.includes(s);
+                          return (
+                            <span key={s} style={{
+                              fontSize: '0.78rem',
+                              fontWeight: 600,
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              background: isMatched ? '#dcfce7' : '#f1f5f9',
+                              color: isMatched ? '#15803d' : '#475569',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}>
+                              {isMatched ? <Check size={11} /> : null}
+                              <span>{s}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Full Job Description Section (Exact raw text written by employer) */}
+              <div style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '24px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111827', margin: '0 0 14px 0' }}>
+                  Full job description
+                </h3>
+
+                <div style={{
+                  fontSize: '0.925rem',
+                  color: '#2d2d2d',
+                  lineHeight: 1.7,
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                }}>
+                  {selectedJob.jobDescription || 'No description provided for this opening.'}
+                </div>
+              </div>
+
+              {/* Requisition Activity */}
+              <div style={{
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '8px',
+                padding: '16px 20px',
               }}>
-                <div style={{ fontSize: '0.74rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                  Hiring Organization
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, margin: '0 0 10px 0', color: '#111827' }}>
+                  Requisition Information
+                </h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem', color: '#595959' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Users size={16} color="#0f172a" />
+                    <span>Hiring {selectedJob.openings || 1} candidates for this role</span>
+                  </div>
+                  {selectedJob.createdAt && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Clock size={16} color="#0f172a" />
+                      <span>Posted on {new Date(selectedJob.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Zap size={16} color="#0f172a" />
+                    <span>
+                      {selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING'
+                        ? 'Direct application to employer site'
+                        : '1-Click application processed on TalentHive'}
+                    </span>
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                  {selectedJob.companyName}
-                </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Positions are reviewed directly by the internal talent recruitment team.
-                </div>
+              </div>
+
+              {/* Bottom Sticky Application CTA */}
+              <div style={{
+                paddingTop: '16px',
+                borderTop: '1px solid #e0e0e0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}>
+                <button
+                  type="button"
+                  onClick={() => handleShareJob(selectedJob)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#52525b',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Share this job opening
+                </button>
+
+                {!isAdmin && !appliedJobs.has(selectedJob.id) && (
+                  <button
+                    onClick={() => {
+                      if (selectedJob.hiringType === 'DIRECT' || selectedJob.hiringType === 'DIRECT_HIRING') {
+                        if (selectedJob.externalApplyUrl) {
+                          window.open(selectedJob.externalApplyUrl, '_blank', 'noopener,noreferrer');
+                        } else {
+                          showToast('Employer career portal link not specified');
+                        }
+                      } else {
+                        handleOpenApplyModal(selectedJob);
+                      }
+                    }}
+                    style={{
+                      background: '#111827',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '10px 24px',
+                      borderRadius: '8px',
+                      fontWeight: 700,
+                      fontSize: '0.9rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>Apply now</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
         </div>
       )}
 
-      {/* ================= EASY APPLY MODAL (Indeed-Style 1-Click Profile Submit) ================= */}
+      {/* 1-Click Application Modal */}
       {!isAdmin && applyModalJob && (
         <div style={{
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(0, 0, 0, 0.5)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 999,
+          backdropFilter: 'blur(3px)',
+          zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           padding: '20px',
-        }}>
-          <div className="card-white" style={{
-            width: '100%',
-            maxWidth: '540px',
-            padding: '32px',
-            position: 'relative',
-            boxShadow: 'var(--shadow-modal)',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                  Thru TalentHive Application
-                </span>
-                <h2 style={{ fontSize: '1.2rem', fontWeight: 600, marginTop: '2px', color: 'var(--text-main)' }}>
-                  Apply to {applyModalJob.companyName}
-                </h2>
-              </div>
-              <button onClick={() => setApplyModalJob(null)} className="icon-btn" style={{ width: '32px', height: '32px' }}>
-                <X size={16} />
-              </button>
-            </div>
-
+        }} onClick={() => setApplyModalJob(null)}>
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '520px',
+              padding: '28px',
+              background: '#fff',
+              boxShadow: '0 12px 40px rgba(0,0,0,0.18)',
+              borderRadius: '12px',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
             {applySuccess ? (
-              <div style={{ textAlign: 'center', padding: '36px 12px' }}>
-                <CheckCircle2 size={48} color="var(--accent-green)" style={{ marginBottom: '14px' }} />
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-main)' }}>Application Submitted!</h3>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                  Your verified TalentHive profile and resume were forwarded to {applyModalJob.companyName}'s hiring team.
+              <div style={{ textAlign: 'center', padding: '24px 12px' }}>
+                <CheckCircle2 size={48} color="#15803d" style={{ margin: '0 auto 12px' }} />
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#2d2d2d', marginBottom: '6px' }}>
+                  Application Submitted!
+                </h3>
+                <p style={{ fontSize: '0.875rem', color: '#595959' }}>
+                  Your profile and resume were forwarded to {applyModalJob.companyName}.
                 </p>
               </div>
             ) : (
               <div>
-                <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '18px' }}>
-                  Applying for <strong style={{ color: 'var(--text-main)' }}>{applyModalJob.title}</strong>
-                </p>
-
-                {/* Candidate Info Snapshot */}
-                <div style={{
-                  padding: '16px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'var(--bg-canvas)',
-                  border: '1px solid var(--border-light)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  marginBottom: '20px',
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)' }}>
-                      {user?.firstName} {user?.lastName}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+                  <div>
+                    <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#2d2d2d' }}>
+                      {applyModalJob.companyName}
                     </div>
-                    {onNavigateToProfile && (
-                      <button
-                        onClick={() => {
-                          setApplyModalJob(null);
-                          onNavigateToProfile();
-                        }}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--text-main)',
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          textDecoration: 'underline',
-                        }}
-                      >
-                        Edit Profile
-                      </button>
-                    )}
-                  </div>
-
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Email: <strong>{user?.email}</strong>
-                  </div>
-                  {user?.phone && (
-                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Phone: <strong>{user.phone}</strong>
+                    <div style={{ fontSize: '0.9rem', color: '#595959', marginTop: '2px' }}>
+                      Applying for: <strong>{applyModalJob.title}</strong>
                     </div>
-                  )}
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '0.78rem',
-                    color: 'var(--accent-green)',
-                    fontWeight: 700,
-                    marginTop: '4px',
-                  }}>
-                    <CheckCircle2 size={13} />
-                    <span>TalentHive Candidate Profile Attached</span>
                   </div>
+                  <button
+                    onClick={() => setApplyModalJob(null)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}
+                  >
+                    <X size={18} color="#767676" />
+                  </button>
                 </div>
 
-                {/* Resume Selection */}
-                {candidateResumes.length > 0 && (
-                  <div style={{ marginBottom: '20px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--primary-black)' }}>
-                        Select Resume for this Application
-                      </label>
-                      {onNavigateToProfile && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setApplyModalJob(null);
-                            onNavigateToProfile();
-                          }}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: 'var(--text-secondary)',
-                            fontSize: '0.74rem',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            textDecoration: 'underline',
-                          }}
-                        >
-                          Manage Resumes
-                        </button>
-                      )}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: '8px',
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  marginBottom: '16px',
+                  fontSize: '0.85rem',
+                }}>
+                  <span style={{ fontWeight: 700, color: '#0f172a' }}>{user?.firstName} {user?.lastName}</span>
+                  <span style={{ color: '#64748b' }}> • {user?.email}</span>
+                </div>
+
+                {/* Resume Selector */}
+                <div style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px', color: '#2d2d2d' }}>
+                    Select Attached Resume
+                  </label>
+                  {candidateResumes.length === 0 ? (
+                    <div style={{ padding: '16px', textAlign: 'center', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1' }}>
+                      <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '8px' }}>
+                        No resume uploaded yet.
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => feedFileInputRef.current?.click()}
+                        style={{
+                          padding: '6px 16px',
+                          borderRadius: '6px',
+                          border: '1px solid #111827',
+                          background: '#fff',
+                          color: '#111827',
+                          fontWeight: 600,
+                          fontSize: '0.825rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Upload Resume (.pdf)
+                      </button>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {candidateResumes.map((r) => (
-                        <div
-                          key={r.id}
-                          onClick={() => setSelectedResumeFileName(r.fileName)}
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      {candidateResumes.map((res) => (
+                        <label
+                          key={res.id}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             padding: '10px 14px',
-                            borderRadius: 'var(--radius-sm)',
-                            border: selectedResumeFileName === r.fileName ? '2px solid var(--primary-black)' : '1px solid var(--border-light)',
-                            background: selectedResumeFileName === r.fileName ? '#ffffff' : 'var(--bg-canvas)',
+                            borderRadius: '8px',
+                            border: selectedResumeFileName === res.fileName ? '2px solid #111827' : '1px solid #d4d4d4',
+                            background: selectedResumeFileName === res.fileName ? '#f8fafc' : '#ffffff',
                             cursor: 'pointer',
-                            transition: 'var(--transition-fast)',
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                            <FileText size={16} color={selectedResumeFileName === r.fileName ? '#0c0d11' : '#6b7280'} />
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--primary-black)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span>{r.title}</span>
-                                {r.isDefault && (
-                                  <span style={{
-                                    fontSize: '0.65rem',
-                                    fontWeight: 600,
-                                    padding: '1px 5px',
-                                    borderRadius: '3px',
-                                    background: '#0c0d11',
-                                    color: '#ffffff',
-                                  }}>
-                                    DEFAULT
-                                  </span>
-                                )}
-                              </div>
-                              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                                {r.fileName} • {r.fileSizeBytes ? `${Math.round(r.fileSizeBytes / 1024)} KB` : '420 KB'}
-                              </div>
-                            </div>
-                          </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <a
-                              href={resumeApi.getDownloadUrl(r.id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              title="Open resume in separate tab"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '3px',
-                                fontSize: '0.72rem',
-                                color: 'var(--text-secondary)',
-                                padding: '3px 8px',
-                                borderRadius: '4px',
-                                background: '#f1f2f4',
-                                textDecoration: 'none',
-                              }}
-                            >
-                              <span>View</span>
-                              <ExternalLink size={10} />
-                            </a>
-                            {selectedResumeFileName === r.fileName && (
-                              <Check size={16} color="#0c0d11" strokeWidth={2.5} />
-                            )}
+                            <input
+                              type="radio"
+                              name="selectedResume"
+                              checked={selectedResumeFileName === res.fileName}
+                              onChange={() => setSelectedResumeFileName(res.fileName)}
+                            />
+                            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#2d2d2d' }}>{res.title || res.fileName}</span>
                           </div>
-                        </div>
+                          {res.isDefault && (
+                            <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '1px 6px', borderRadius: '4px', background: '#111827', color: '#ffffff' }}>
+                              DEFAULT
+                            </span>
+                          )}
+                        </label>
                       ))}
                     </div>
+                  )}
 
-                    {/* Quick upload from computer input & button */}
-                    <input
-                      type="file"
-                      ref={feedFileInputRef}
-                      accept=".pdf,.doc,.docx"
-                      onChange={handleQuickResumeUpload}
-                      style={{ display: 'none' }}
-                    />
+                  <input
+                    type="file"
+                    ref={feedFileInputRef}
+                    accept=".pdf,.doc,.docx"
+                    onChange={handleQuickResumeUpload}
+                    style={{ display: 'none' }}
+                  />
+                  <div style={{ marginTop: '6px', textAlign: 'right' }}>
                     <button
                       type="button"
                       disabled={uploadingResume}
                       onClick={() => feedFileInputRef.current?.click()}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                        padding: '9px 12px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px dashed var(--border-light)',
-                        background: 'var(--bg-canvas)',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        color: 'var(--text-main)',
+                        background: 'none',
+                        border: 'none',
+                        color: '#111827',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
                         cursor: 'pointer',
-                        marginTop: '8px',
-                        width: '100%',
-                        transition: 'var(--transition-fast)',
                       }}
                     >
-                      <UploadCloud size={14} />
-                      <span>{uploadingResume ? 'Uploading resume...' : 'Upload different resume from computer (.pdf, .docx)'}</span>
+                      {uploadingResume ? 'Uploading...' : '+ Upload different resume (.pdf)'}
                     </button>
                   </div>
-                )}
+                </div>
 
-                {/* Optional Note to Recruiter */}
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                    Note to hiring team (Optional)
+                {/* Optional Note */}
+                <div style={{ marginBottom: '18px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px', color: '#2d2d2d' }}>
+                    Quick note to recruiter (Optional)
                   </label>
                   <textarea
-                    rows={3}
-                    placeholder="Briefly highlight relevant experience or why this position excites you..."
+                    rows={2}
+                    placeholder="Brief highlights or salary expectations..."
                     value={applyCoverNote}
                     onChange={(e) => setApplyCoverNote(e.target.value)}
-                    className="form-input"
-                    style={{ width: '100%', resize: 'vertical', lineHeight: 1.5, fontSize: '0.86rem' }}
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '8px',
+                      border: '1px solid #d4d4d4',
+                      fontSize: '0.85rem',
+                      fontFamily: 'inherit',
+                      outline: 'none',
+                    }}
                   />
                 </div>
 
@@ -1389,7 +1537,16 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                   <button
                     type="button"
                     onClick={() => setApplyModalJob(null)}
-                    className="btn btn-secondary"
+                    style={{
+                      padding: '9px 18px',
+                      borderRadius: '8px',
+                      border: '1px solid #d4d4d4',
+                      background: '#fff',
+                      color: '#595959',
+                      fontWeight: 600,
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                    }}
                   >
                     Cancel
                   </button>
@@ -1397,8 +1554,16 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                     type="button"
                     disabled={applying}
                     onClick={handleConfirmApply}
-                    className="btn btn-primary"
-                    style={{ minWidth: '160px' }}
+                    style={{
+                      padding: '9px 22px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: '#111827',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                    }}
                   >
                     {applying ? 'Submitting...' : 'Submit Application'}
                   </button>
@@ -1411,3 +1576,5 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
     </div>
   );
 };
+
+export default JobFeedPage;

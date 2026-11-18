@@ -52,71 +52,65 @@ export const LoginPage = () => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '40px 16px',
-      backgroundColor: 'var(--bg-canvas)',
+      padding: '40px 20px',
+      backgroundColor: '#fafafa',
     }}>
-      <div style={{ width: '100%', maxWidth: '460px' }}>
-        
-        {/* Brand Header */}
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+      <div style={{ width: '100%', maxWidth: '420px' }}>
+
+        {/* Logo & Brand */}
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <img
             src="/logo.png"
-            alt="TalentHive Logo"
+            alt="TalentHive"
             style={{
-              width: '56px',
-              height: '56px',
+              width: '52px',
+              height: '52px',
               borderRadius: '14px',
               objectFit: 'cover',
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
-              border: '1px solid var(--border-light)',
-              marginBottom: '16px',
+              marginBottom: '20px',
             }}
           />
-          
           <h1 style={{
-            fontSize: '1.5rem',
+            fontFamily: 'var(--font-display)',
+            fontSize: '1.6rem',
             fontWeight: 700,
-            color: 'var(--text-main)',
-            letterSpacing: '-0.025em',
-            margin: '0 0 6px 0',
+            color: '#111',
+            letterSpacing: '-0.03em',
+            marginBottom: '8px',
           }}>
             TalentHive
           </h1>
           <p style={{
-            color: 'var(--text-secondary)',
-            fontSize: '0.86rem',
-            margin: 0,
-            lineHeight: 1.45,
+            color: '#666',
+            fontSize: '0.95rem',
+            lineHeight: 1.5,
           }}>
             Sign in to explore opportunities and manage workforce hiring.
           </p>
         </div>
 
-        {/* Login White Card */}
-        <div className="card-white" style={{
-          padding: '36px 32px',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-card)',
-          border: '1px solid var(--border-light)',
+        {/* Card */}
+        <div style={{
+          background: '#fff',
+          borderRadius: '16px',
+          padding: '36px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 24px rgba(0,0,0,0.06)',
+          border: '1px solid #eee',
         }}>
-          
-          {/* Quick Demo Role Selector */}
-          <div style={{
-            marginBottom: '24px',
-            paddingBottom: '20px',
-            borderBottom: '1px solid var(--border-light)',
-          }}>
-            <div style={{
+
+          {/* Demo Role Selector */}
+          <div style={{ marginBottom: '28px' }}>
+            <p style={{
               fontSize: '0.8rem',
-              fontWeight: 700,
+              fontWeight: 600,
+              color: '#999',
               textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-              color: 'var(--text-muted)',
-              marginBottom: '10px',
+              letterSpacing: '0.06em',
+              marginBottom: '12px',
               textAlign: 'center',
             }}>
-              Quick Fill Demo Credentials
-            </div>
+              Select Role to Fill Credentials:
+            </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
               {[
@@ -132,24 +126,22 @@ export const LoginPage = () => {
                     type="button"
                     onClick={() => handleSelectRole(role.id)}
                     style={{
-                      padding: '10px 8px',
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
+                      padding: '14px 8px',
+                      fontSize: '0.85rem',
+                      fontWeight: 500,
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
-                      gap: '5px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: isSelected ? '1.5px solid var(--primary-black)' : '1px solid var(--border-light)',
-                      background: isSelected ? 'var(--primary-black)' : 'var(--bg-surface)',
-                      color: isSelected ? '#ffffff' : 'var(--text-secondary)',
+                      gap: '6px',
+                      borderRadius: '10px',
+                      border: isSelected ? '2px solid #111' : '1px solid #e5e5e5',
+                      background: isSelected ? '#111' : '#fff',
+                      color: isSelected ? '#fff' : '#555',
                       cursor: 'pointer',
-                      transition: 'var(--transition-fast)',
-                      boxShadow: isSelected ? 'var(--shadow-sm)' : 'none',
+                      transition: 'all 0.15s ease',
                     }}
-                    title={`Fill ${role.label} credentials`}
                   >
-                    <Icon size={16} />
+                    <Icon size={18} />
                     <span>{role.label}</span>
                   </button>
                 );
@@ -157,98 +149,103 @@ export const LoginPage = () => {
             </div>
           </div>
 
+          {/* Divider */}
+          <div style={{ height: '1px', background: '#eee', marginBottom: '24px' }} />
+
           {error && (
-            <div className="alert-box alert-error">
+            <div className="alert-box alert-error" style={{ marginBottom: '20px' }}>
               <AlertCircle size={18} style={{ flexShrink: 0 }} />
-              <div style={{ fontWeight: 500 }}>{error}</div>
+              <span style={{ fontWeight: 500 }}>{error}</span>
             </div>
           )}
 
           {/* Form */}
           <form onSubmit={handleSubmit}>
-            <div className="form-group" style={{ marginBottom: '18px' }}>
-              <label className="form-label" htmlFor="email-input">
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.875rem',
+                fontWeight: 500,
+                color: '#333',
+                marginBottom: '8px',
+              }}>
                 Email Address
               </label>
-              <div className="input-wrapper" style={{ position: 'relative' }}>
+              <div style={{ position: 'relative' }}>
                 <div style={{
                   position: 'absolute',
                   left: '14px',
                   top: '50%',
                   transform: 'translateY(-50%)',
                   display: 'flex',
-                  alignItems: 'center',
-                  color: 'var(--text-muted)',
+                  color: '#aaa',
                   pointerEvents: 'none',
                   zIndex: 2,
                 }}>
                   <Mail size={18} />
                 </div>
                 <input
-                  id="email-input"
                   type="email"
                   placeholder="name@company.com"
                   value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setSelectedRole(null);
-                  }}
+                  onChange={(e) => { setEmail(e.target.value); setSelectedRole(null); }}
                   autoComplete="email"
                   required
                   style={{
                     width: '100%',
                     padding: '12px 14px 12px 44px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1.5px solid var(--border-light)',
-                    fontSize: '0.92rem',
-                    background: 'var(--bg-surface)',
-                    color: 'var(--text-main)',
+                    borderRadius: '8px',
+                    border: '1px solid #d4d4d4',
+                    fontSize: '0.925rem',
+                    background: '#fff',
+                    color: '#111',
                     outline: 'none',
-                    transition: 'var(--transition-fast)',
+                    transition: 'border-color 0.15s, box-shadow 0.15s',
                   }}
                 />
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '24px' }}>
-              <label className="form-label" htmlFor="password-input">
+            <div style={{ marginBottom: '28px' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '0.875rem',
+                fontWeight: 500,
+                color: '#333',
+                marginBottom: '8px',
+              }}>
                 Password
               </label>
-              <div className="input-wrapper" style={{ position: 'relative' }}>
+              <div style={{ position: 'relative' }}>
                 <div style={{
                   position: 'absolute',
                   left: '14px',
                   top: '50%',
                   transform: 'translateY(-50%)',
                   display: 'flex',
-                  alignItems: 'center',
-                  color: 'var(--text-muted)',
+                  color: '#aaa',
                   pointerEvents: 'none',
                   zIndex: 2,
                 }}>
                   <Lock size={18} />
                 </div>
                 <input
-                  id="password-input"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setSelectedRole(null);
-                  }}
+                  onChange={(e) => { setPassword(e.target.value); setSelectedRole(null); }}
                   autoComplete="current-password"
                   required
                   style={{
                     width: '100%',
-                    padding: '12px 42px 12px 44px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1.5px solid var(--border-light)',
-                    fontSize: '0.92rem',
-                    background: 'var(--bg-surface)',
-                    color: 'var(--text-main)',
+                    padding: '12px 44px 12px 44px',
+                    borderRadius: '8px',
+                    border: '1px solid #d4d4d4',
+                    fontSize: '0.925rem',
+                    background: '#fff',
+                    color: '#111',
                     outline: 'none',
-                    transition: 'var(--transition-fast)',
+                    transition: 'border-color 0.15s, box-shadow 0.15s',
                   }}
                 />
                 <button
@@ -261,13 +258,11 @@ export const LoginPage = () => {
                     transform: 'translateY(-50%)',
                     background: 'none',
                     border: 'none',
-                    color: 'var(--text-muted)',
+                    color: '#aaa',
                     cursor: 'pointer',
                     display: 'flex',
-                    alignItems: 'center',
                     padding: '4px',
                   }}
-                  title={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -279,10 +274,10 @@ export const LoginPage = () => {
               className="btn btn-primary"
               style={{
                 width: '100%',
-                padding: '12px',
+                padding: '13px',
                 fontSize: '0.95rem',
-                borderRadius: 'var(--radius-sm)',
-                fontWeight: 700,
+                fontWeight: 600,
+                borderRadius: '10px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -304,7 +299,6 @@ export const LoginPage = () => {
             </button>
           </form>
         </div>
-
       </div>
     </div>
   );

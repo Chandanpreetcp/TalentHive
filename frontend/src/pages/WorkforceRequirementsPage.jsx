@@ -36,6 +36,7 @@ const INITIAL_FORM = {
   department: 'Engineering & Technology',
   jobRole: '',
   openings: 1,
+  salary: '',
   jobDescription: '',
   status: 'DRAFT',
   postingTarget: 'DIRECT_CANDIDATES',
@@ -291,6 +292,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       department: req.department || 'Engineering & Technology',
       jobRole: req.jobRole || '',
       openings: req.openings || 1,
+      salary: req.salary || '',
       jobDescription: req.jobDescription || '',
       status: req.status || 'DRAFT',
       postingTarget: target,
@@ -1019,6 +1021,21 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                       {req.opportunityType}
                     </span>
 
+                    {/* Salary (if specified) */}
+                    {req.salary && (
+                      <span style={{
+                        padding: '3px 10px',
+                        borderRadius: 'var(--radius-full)',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        background: 'var(--bg-canvas)',
+                        color: 'var(--primary-black)',
+                        border: '1px solid var(--border-light)'
+                      }}>
+                        {req.salary}
+                      </span>
+                    )}
+
                     {/* Department */}
                     <span style={{
                       padding: '3px 10px',
@@ -1509,6 +1526,33 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                     </span>
                   )}
                 </div>
+              </div>
+
+              {/* Field 6: Salary / Compensation (Optional) */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.84rem', fontWeight: 700 }}>
+                    Salary / Compensation <span style={{ color: 'var(--text-muted)', fontWeight: 450 }}>(Optional)</span>
+                  </label>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    e.g. ₹18,00,000 - ₹25,00,000/year or Competitive
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  placeholder="e.g. ₹18,00,000 - ₹25,00,000/year, ₹50,000/month, or Competitive"
+                  value={formData.salary}
+                  onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1.5px solid var(--border-strong)',
+                    fontSize: '0.9rem',
+                    outline: 'none',
+                    background: 'var(--bg-canvas)'
+                  }}
+                />
               </div>
 
               {/* Application & Hiring Method: Admin posts directly for TalentHive, Employers choose between Thru TalentHive vs Direct */}

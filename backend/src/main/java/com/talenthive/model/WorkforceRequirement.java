@@ -37,6 +37,9 @@ public class WorkforceRequirement {
     @Column(name = "openings", nullable = false)
     private Integer openings;
 
+    @Column(name = "salary", length = 150)
+    private String salary;
+
     @Column(name = "job_description", nullable = false, columnDefinition = "TEXT")
     private String jobDescription;
 
@@ -219,6 +222,14 @@ public class WorkforceRequirement {
 
     public void setPostedAt(Instant postedAt) {
         this.postedAt = postedAt;
+    }
+
+    public String getSalary() {
+        return salary;
+    }
+
+    public void setSalary(String salary) {
+        this.salary = salary;
     }
 
     public boolean isDeleted() {

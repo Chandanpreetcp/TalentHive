@@ -157,6 +157,12 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
                 status
         );
 
+        if (request.getSalary() != null && !request.getSalary().isBlank()) {
+            requirement.setSalary(request.getSalary().trim());
+        } else {
+            requirement.setSalary(null);
+        }
+
         if (companyProfile.getEmployer() != null && companyProfile.getEmployer().getRole() == Role.ADMIN) {
             // Admin requirements are always native TalentHive listings
             requirement.setHiringType(com.talenthive.model.HiringType.HIRE_WITH_TALENTHIVE);
@@ -211,6 +217,12 @@ public class WorkforceRequirementServiceImpl implements WorkforceRequirementServ
         requirement.setJobRole(request.getJobRole().trim());
         requirement.setOpenings(request.getOpenings());
         requirement.setJobDescription(request.getJobDescription().trim());
+
+        if (request.getSalary() != null && !request.getSalary().isBlank()) {
+            requirement.setSalary(request.getSalary().trim());
+        } else {
+            requirement.setSalary(null);
+        }
 
         if (companyProfile.getEmployer() != null && companyProfile.getEmployer().getRole() == Role.ADMIN) {
             requirement.setHiringType(com.talenthive.model.HiringType.HIRE_WITH_TALENTHIVE);

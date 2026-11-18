@@ -31,6 +31,9 @@ public class WorkforceRequirementRequest {
     @NotBlank(message = "Job description is required")
     private String jobDescription;
 
+    @Size(max = 150, message = "Salary must not exceed 150 characters")
+    private String salary;
+
     private RequirementStatus status;
 
     private com.talenthive.model.HiringType hiringType;
@@ -148,5 +151,13 @@ public class WorkforceRequirementRequest {
 
     public void setSourceRequirementId(Long sourceRequirementId) {
         this.sourceRequirementId = sourceRequirementId;
+    }
+
+    public String getSalary() {
+        return salary;
+    }
+
+    public void setSalary(String salary) {
+        this.salary = salary;
     }
 }
