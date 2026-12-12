@@ -1,56 +1,40 @@
-import axios from 'axios';
+import { apiClient } from './client';
 
 const API_BASE_URL = '/api/admin';
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('talenthive_token');
-  return {
-    headers: {
-      Authorization: token ? `Bearer ${token}` : '',
-      'Content-Type': 'application/json',
-    },
-  };
-};
 
 export const adminApi = {
   // Platform Metrics
   getMetrics: async () => {
-    const response = await axios.get(`${API_BASE_URL}/metrics`, getAuthHeaders());
+    const response = await apiClient.get(`${API_BASE_URL}/metrics`);
     return response.data;
   },
 
   // Company Verification
   getCompanies: async (status = '') => {
     const params = status && status !== 'ALL' ? { status } : {};
-    const response = await axios.get(`${API_BASE_URL}/companies`, {
-      ...getAuthHeaders(),
-      params,
-    });
+    const response = await apiClient.get(`${API_BASE_URL}/companies`, { params });
     return response.data;
   },
 
   updateCompanyVerification: async (id, payload) => {
-    const response = await axios.put(`${API_BASE_URL}/companies/${id}/verification`, payload, getAuthHeaders());
+    const response = await apiClient.put(`${API_BASE_URL}/companies/${id}/verification`, payload);
     return response.data;
   },
 
   // Job Moderation
   getJobs: async (status = '') => {
     const params = status && status !== 'ALL' ? { status } : {};
-    const response = await axios.get(`${API_BASE_URL}/jobs`, {
-      ...getAuthHeaders(),
-      params,
-    });
+    const response = await apiClient.get(`${API_BASE_URL}/jobs`, { params });
     return response.data;
   },
 
   moderateJob: async (id, payload) => {
-    const response = await axios.put(`${API_BASE_URL}/jobs/${id}/moderation`, payload, getAuthHeaders());
+    const response = await apiClient.put(`${API_BASE_URL}/jobs/${id}/moderation`, payload);
     return response.data;
   },
 
   createTalentHiveRequirement: async (id) => {
-    const response = await axios.post(`${API_BASE_URL}/jobs/${id}/create-talenthive-requirement`, {}, getAuthHeaders());
+    const response = await apiClient.post(`${API_BASE_URL}/jobs/${id}/create-talenthive-requirement`, {});
     return response.data;
   },
 
@@ -61,44 +45,37 @@ export const adminApi = {
     if (status && status !== 'ALL') params.status = status;
     if (query) params.query = query;
 
-    const response = await axios.get(`${API_BASE_URL}/users`, {
-      ...getAuthHeaders(),
-      params,
-    });
+    const response = await apiClient.get(`${API_BASE_URL}/users`, { params });
     return response.data;
   },
 
   updateUserStatus: async (id, payload) => {
-    const response = await axios.put(`${API_BASE_URL}/users/${id}/status`, payload, getAuthHeaders());
+    const response = await apiClient.put(`${API_BASE_URL}/users/${id}/status`, payload);
     return response.data;
   },
 
   // Dispute & Abuse Handling
   getDisputes: async (status = '') => {
     const params = status && status !== 'ALL' ? { status } : {};
-    const response = await axios.get(`${API_BASE_URL}/disputes`, {
-      ...getAuthHeaders(),
-      params,
-    });
+    const response = await apiClient.get(`${API_BASE_URL}/disputes`, { params });
     return response.data;
   },
 
   fileDispute: async (payload) => {
-    const response = await axios.post(`${API_BASE_URL}/disputes`, payload, getAuthHeaders());
+    const response = await apiClient.post(`${API_BASE_URL}/disputes`, payload);
     return response.data;
   },
 
   resolveDispute: async (id, payload) => {
-    const response = await axios.put(`${API_BASE_URL}/disputes/${id}/resolve`, payload, getAuthHeaders());
+    const response = await apiClient.put(`${API_BASE_URL}/disputes/${id}/resolve`, payload);
     return response.data;
   },
 
   // Audit Logs
   getAuditLogs: async () => {
-    const response = await axios.get(`${API_BASE_URL}/audit-logs`, getAuthHeaders());
+    const response = await apiClient.get(`${API_BASE_URL}/audit-logs`);
     return response.data;
   },
 };
 
 export default adminApi;
-
