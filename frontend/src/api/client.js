@@ -1,10 +1,10 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 4000, // 4-second fail-fast timeout so requests don't hang if backend is offline
+  timeout: 90000, // 90-second timeout to handle Render free-tier cold starts
   headers: {
     'Content-Type': 'application/json',
   },
