@@ -1,21 +1,11 @@
-import axios from 'axios';
+import { apiClient, API_BASE_URL } from './client';
 
-const API_BASE_URL = '/api/candidate/resumes';
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('talenthive_token');
-  return {
-    headers: {
-      Authorization: token ? `Bearer ${token}` : '',
-      'Content-Type': 'application/json',
-    },
-  };
-};
+const RESUME_API_PATH = '/api/candidate/resumes';
 
 export const resumeApi = {
   // Get all resumes for candidate
   getMyResumes: async () => {
-    const response = await axios.get(API_BASE_URL, getAuthHeaders());
+    const response = await apiClient.get(RESUME_API_PATH);
     return response.data;
   },
 
@@ -28,10 +18,8 @@ export const resumeApi = {
     }
     formData.append('isDefault', isDefault);
 
-    const token = localStorage.getItem('talenthive_token');
-    const response = await axios.post(`${API_BASE_URL}/upload`, formData, {
+    const response = await apiClient.post(`${RESUME_API_PATH}/upload`, formData, {
       headers: {
-        Authorization: token ? `Bearer ${token}` : '',
         'Content-Type': 'multipart/form-data',
       },
     });
@@ -40,32 +28,34 @@ export const resumeApi = {
 
   // Add new resume metadata
   addResume: async (payload) => {
-    const response = await axios.post(API_BASE_URL, payload, getAuthHeaders());
+    const response = await apiClient.post(RESUME_API_PATH, payload);
     return response.data;
   },
 
   // Update resume details (e.g. title)
   updateResume: async (id, payload) => {
-    const response = await axios.put(`${API_BASE_URL}/${id}`, payload, getAuthHeaders());
+    const response = await apiClient.put(`${RESUME_API_PATH}/${id}`, payload);
     return response.data;
   },
 
   // Set default resume
   setDefaultResume: async (id) => {
-    const response = await axios.put(`${API_BASE_URL}/${id}/default`, {}, getAuthHeaders());
+    const response = await apiClient.put(`${RESUME_API_PATH}/${id}/default`, {});
     return response.data;
   },
 
   // Delete resume
   deleteResume: async (id) => {
-    const response = await axios.delete(`${API_BASE_URL}/${id}`, getAuthHeaders());
+    const response = await apiClient.delete(`${RESUME_API_PATH}/${id}`);
     return response.data;
   },
 
   // Helper for download URL with auth token query param for iframes / new tabs
   getDownloadUrl: (id) => {
     const token = localStorage.getItem('talenthive_token');
-    return token ? `${API_BASE_URL}/download/${id}?token=${encodeURIComponent(token)}` : `${API_BASE_URL}/download/${id}`;
+    return token
+      ? `${API_BASE_URL}${RESUME_API_PATH}/download/${id}?token=${encodeURIComponent(token)}`
+      : `${API_BASE_URL}${RESUME_API_PATH}/download/${id}`;
   },
 };
 
