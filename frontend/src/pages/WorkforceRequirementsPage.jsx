@@ -514,12 +514,15 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
   const totalOpenings = requirements.reduce((acc, curr) => acc + (curr.openings || 0), 0);
 
   return (
-    <div style={{
-      maxWidth: '1060px',
-      margin: '0 auto',
-      padding: '36px 20px 80px',
-      width: '100%',
-    }}>
+    <div
+      className="th-page-container"
+      style={{
+        maxWidth: '1060px',
+        margin: '0 auto',
+        padding: '36px 20px 80px',
+        width: '100%',
+      }}
+    >
       {/* Top Breadcrumb & Navigation */}
       <div style={{
         display: 'flex',
@@ -554,7 +557,9 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             padding: '6px 16px',
             borderRadius: 'var(--radius-full)',
             border: '1px solid var(--border-light)',
-            boxShadow: 'var(--shadow-sm)'
+            boxShadow: 'var(--shadow-sm)',
+            flexWrap: 'wrap',
+            maxWidth: '100%',
           }}>
             <Building2 size={16} style={{ color: 'var(--primary-black)' }} />
             <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--primary-black)' }}>
@@ -613,7 +618,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
       )}
 
       {/* Hero Header Card */}
-      <div className="card-white" style={{
+      <div className="card-white th-card-pad" style={{
         padding: '36px 32px',
         marginBottom: '28px',
         background: 'linear-gradient(135deg, #ffffff 0%, #fafbfc 100%)',
@@ -810,6 +815,9 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
         {/* Status Filter Tabs (Includes Trash / Soft-Deleted) */}
         <div style={{
           display: 'inline-flex',
+          flexWrap: 'wrap',
+          maxWidth: '100%',
+          gap: '4px',
           background: 'var(--bg-surface)',
           padding: '4px',
           borderRadius: 'var(--radius-sm)',
@@ -846,7 +854,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
         </div>
 
         {/* Search Input */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 220px', maxWidth: '100%', justifyContent: 'flex-end' }}>
           <input
             type="text"
             placeholder="Search by title, role or department..."
@@ -858,7 +866,9 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               border: '1px solid var(--border-light)',
               background: 'var(--bg-surface)',
               fontSize: '0.85rem',
-              width: '260px',
+              width: '100%',
+              maxWidth: '260px',
+              minWidth: 0,
               outline: 'none',
               boxShadow: 'var(--shadow-sm)'
             }}
@@ -871,7 +881,8 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               padding: '8px 12px',
               borderRadius: 'var(--radius-full)',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              flexShrink: 0,
             }}
           >
             <RefreshCw size={14} className={loading ? 'spinner' : ''} />
@@ -954,7 +965,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           {filteredRequirements.map((req) => (
             <div
               key={req.id}
-              className="card-white"
+              className="card-white th-card-pad"
               style={{
                 padding: '24px 28px',
                 border: '1px solid var(--border-light)',
@@ -975,7 +986,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                 flexWrap: 'wrap',
                 gap: '12px'
               }}>
-                <div style={{ flex: 1, minWidth: '240px' }}>
+                <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
                     {/* Status Badge */}
                     {req.deleted ? (
@@ -1111,7 +1122,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                 </div>
 
                 {/* Card Actions */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   {req.deleted ? (
                     /* Restore Button for Soft-Deleted items */
                     <button
@@ -1413,7 +1424,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               </div>
 
               {/* Field 2 & 3: Opportunity Type & Department (2-Column Grid) */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px' }}>
                     Opportunity Type <span style={{ color: 'var(--accent-red)' }}>*</span>
@@ -1474,7 +1485,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
               </div>
 
               {/* Field 4 & 5: Job Role / Position & Number of Openings (2-Column Grid) */}
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px' }}>
                     Job Role / Position <span style={{ color: 'var(--accent-red)' }}>*</span>
@@ -1530,7 +1541,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
 
               {/* Field 6: Salary / Compensation (Optional) */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '4px' }}>
                   <label style={{ fontSize: '0.84rem', fontWeight: 700 }}>
                     Salary / Compensation <span style={{ color: 'var(--text-muted)', fontWeight: 450 }}>(Optional)</span>
                   </label>
@@ -1642,7 +1653,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                       </span>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '14px', marginBottom: '14px' }}>
                       {[
                         {
                           id: 'DIRECT_CANDIDATES',
@@ -1708,7 +1719,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                             }}
                           >
                             <div>
-                              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px', gap: '8px' }}>
+                              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' }}>
                                 <div>
                                   <div style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)' }}>
                                     {m.title}
@@ -1820,7 +1831,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
 
               {/* Field 6: Job Description */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '4px' }}>
                   <label style={{ fontSize: '0.84rem', fontWeight: 700 }}>
                     Job Description & Responsibilities <span style={{ color: 'var(--accent-red)' }}>*</span>
                   </label>
@@ -1892,7 +1903,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                 Cancel
               </button>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 {/* Save as Draft Button */}
                 <button
                   type="button"
@@ -1956,7 +1967,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           zIndex: 60,
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             maxWidth: '840px',
             width: '100%',
             maxHeight: '90vh',
@@ -2284,7 +2295,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           zIndex: 70,
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             maxWidth: '520px',
             width: '100%',
             padding: '28px',
@@ -2328,7 +2339,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '12px', marginBottom: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Format
@@ -2428,7 +2439,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           zIndex: 80,
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             maxWidth: '520px',
             width: '100%',
             padding: '24px',
@@ -2448,7 +2459,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
             </div>
 
             <form onSubmit={handleSubmitOffer}>
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '12px', marginBottom: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '6px' }}>
                     Annual Compensation (INR) <span style={{ color: 'var(--accent-red)' }}>*</span>
@@ -2563,7 +2574,7 @@ export const WorkforceRequirementsPage = ({ onNavigateBack, onNavigateToCompanyP
           zIndex: 80,
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             maxWidth: '500px',
             width: '100%',
             padding: '24px',
