@@ -108,7 +108,7 @@ export const TrainingsPage = () => {
   const enrolledList = (trainings || []).filter(t => enrolledTrainingIds.includes(t.id));
 
   return (
-    <div style={{
+    <div className="th-page-container" style={{
       maxWidth: '1240px',
       margin: '0 auto',
       padding: '36px 32px 80px',
@@ -149,7 +149,7 @@ export const TrainingsPage = () => {
         gap: '16px',
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
             <span style={{
               fontSize: '0.75rem',
               fontWeight: 600,
@@ -178,6 +178,8 @@ export const TrainingsPage = () => {
         <div style={{
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          maxWidth: '100%',
           gap: '4px',
           background: '#f5f5f5',
           padding: '4px',
@@ -221,7 +223,7 @@ export const TrainingsPage = () => {
       {activeTab === 'browse' && (
         <>
           {/* Discovery Filter & Search Bar */}
-          <div style={{
+          <div className="th-card-pad" style={{
             background: '#fff',
             border: '1px solid #eee',
             borderRadius: '14px',
@@ -235,7 +237,8 @@ export const TrainingsPage = () => {
             {/* Search Input Row */}
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{
-                flex: '1 1 340px',
+                flex: '1 1 220px',
+                minWidth: 0,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
@@ -260,7 +263,7 @@ export const TrainingsPage = () => {
               </div>
 
               {/* Pricing Filter */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.825rem', color: '#666', fontWeight: 500 }}>Pricing:</span>
                 {[
                   { id: 'ALL', label: 'All' },
@@ -322,6 +325,7 @@ export const TrainingsPage = () => {
               return (
                 <div
                   key={t.id}
+                  className="th-card-pad"
                   style={{
                     background: '#fff',
                     border: '1px solid #eee',
@@ -345,7 +349,7 @@ export const TrainingsPage = () => {
                   }}
                 >
                   {/* Left Column: Icon + Details */}
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: '1 1 560px', minWidth: '300px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: '1 1 300px', minWidth: 0 }}>
                     <div style={{
                       width: '42px',
                       height: '42px',
@@ -360,8 +364,8 @@ export const TrainingsPage = () => {
                       <Layers size={20} />
                     </div>
 
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '2px' }}>
                         <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#888' }}>
                           Track: {t.field}
                         </span>
@@ -413,7 +417,7 @@ export const TrainingsPage = () => {
                     justifyContent: 'center',
                     gap: '10px',
                     flexShrink: 0,
-                    minWidth: '160px',
+                    minWidth: 0,
                   }}>
                     <span style={{
                       fontSize: '0.8rem',
@@ -428,7 +432,7 @@ export const TrainingsPage = () => {
                       {t.pricingType === 'FREE' ? 'Free Sponsor Cohort' : `${t.price} Paid Cohort`}
                     </span>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <button
                         onClick={() => setExpandedTrainingId(isExpanded ? null : t.id)}
                         style={{
@@ -475,6 +479,7 @@ export const TrainingsPage = () => {
                   {/* Expanded Weekly Modules Preview */}
                   {isExpanded && (
                     <div style={{
+                      width: '100%',
                       marginTop: '20px',
                       paddingTop: '20px',
                       borderTop: '1px solid #f0f0f0',
@@ -486,7 +491,7 @@ export const TrainingsPage = () => {
                         Curriculum Breakdown & Weekly Checkpoints ({t.curriculum.length} Modules):
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '12px' }}>
                         {t.curriculum.map((m) => (
                           <div key={m.id} style={{
                             padding: '12px 14px',
@@ -551,6 +556,7 @@ export const TrainingsPage = () => {
               return (
                 <div
                   key={t.id}
+                  className="th-card-pad"
                   style={{
                     background: '#fff',
                     border: '1px solid #eee',
@@ -562,7 +568,7 @@ export const TrainingsPage = () => {
                   {/* Top Status & Progress Bar */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '18px' }}>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
                         <span style={{
                           fontSize: '0.75rem',
                           fontWeight: 600,
@@ -646,8 +652,8 @@ export const TrainingsPage = () => {
                   </div>
 
                   {/* Interactive Modules Checklist */}
-                  <div style={{ background: '#fafafa', borderRadius: '12px', padding: '20px', border: '1px solid #eee' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                  <div className="th-card-pad" style={{ background: '#fafafa', borderRadius: '12px', padding: '20px', border: '1px solid #eee' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                       <span style={{ fontWeight: 600, fontSize: '0.925rem', color: '#111' }}>
                         Weekly Curriculum Checkpoints (Check to Mark Complete)
                       </span>
@@ -667,6 +673,8 @@ export const TrainingsPage = () => {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: '12px',
                               padding: '14px 18px',
                               background: '#fff',
                               borderRadius: '8px',
@@ -675,7 +683,7 @@ export const TrainingsPage = () => {
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 200px', minWidth: 0 }}>
                               <div style={{
                                 width: '22px',
                                 height: '22px',
@@ -686,6 +694,7 @@ export const TrainingsPage = () => {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 color: '#fff',
+                                flexShrink: 0,
                               }}>
                                 {isChecked && <Check size={14} />}
                               </div>
