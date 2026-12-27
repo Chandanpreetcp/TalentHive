@@ -111,7 +111,7 @@ export const InternshipsPage = () => {
   });
 
   return (
-    <div style={{
+    <div className="th-page-container" style={{
       maxWidth: '1240px',
       margin: '0 auto',
       padding: '36px 32px 80px',
@@ -152,7 +152,7 @@ export const InternshipsPage = () => {
         gap: '16px',
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
             <span style={{
               fontSize: '0.75rem',
               fontWeight: 600,
@@ -181,6 +181,8 @@ export const InternshipsPage = () => {
         <div style={{
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          maxWidth: '100%',
           gap: '4px',
           background: '#f5f5f5',
           padding: '4px',
@@ -224,7 +226,7 @@ export const InternshipsPage = () => {
       {activeTab === 'explore' && (
         <>
           {/* Discovery Filter & Search Bar */}
-          <div style={{
+          <div className="th-card-pad" style={{
             background: '#fff',
             border: '1px solid #eee',
             borderRadius: '14px',
@@ -238,7 +240,8 @@ export const InternshipsPage = () => {
             {/* Search Input Row */}
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{
-                flex: '1 1 320px',
+                flex: '1 1 220px',
+                minWidth: 0,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
@@ -266,7 +269,7 @@ export const InternshipsPage = () => {
               </div>
 
               {/* Stipend Filter */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.825rem', color: '#666', fontWeight: 500 }}>Type:</span>
                 {[
                   { id: 'ALL', label: 'All' },
@@ -293,7 +296,7 @@ export const InternshipsPage = () => {
               </div>
 
               {/* Mode Filter */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.825rem', color: '#666', fontWeight: 500 }}>Mode:</span>
                 {['ALL', 'Remote', 'Hybrid', 'On-site'].map((m) => (
                   <button
@@ -348,6 +351,7 @@ export const InternshipsPage = () => {
               return (
                 <div
                   key={intern.id}
+                  className="th-card-pad"
                   style={{
                     background: '#fff',
                     border: '1px solid #eee',
@@ -371,7 +375,7 @@ export const InternshipsPage = () => {
                   }}
                 >
                   {/* Left Column: Icon/Logo + Details */}
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: '1 1 560px', minWidth: '300px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: '1 1 300px', minWidth: 0 }}>
                     {/* Company Initial Badge */}
                     <div style={{
                       width: '42px',
@@ -389,8 +393,8 @@ export const InternshipsPage = () => {
                       {intern.company.charAt(0)}
                     </div>
 
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '2px' }}>
                         <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#111' }}>
                           {intern.company}
                         </span>
@@ -446,7 +450,7 @@ export const InternshipsPage = () => {
                     justifyContent: 'center',
                     gap: '10px',
                     flexShrink: 0,
-                    minWidth: '160px',
+                    minWidth: 0,
                   }}>
                     <span style={{
                       fontSize: '0.8rem',
@@ -519,7 +523,7 @@ export const InternshipsPage = () => {
 
       {/* Tab: My Applications */}
       {activeTab === 'my-applications' && (
-        <div style={{
+        <div className="th-card-pad" style={{
           background: '#fff',
           border: '1px solid #eee',
           borderRadius: '14px',
