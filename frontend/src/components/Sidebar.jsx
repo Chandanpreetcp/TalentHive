@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard, Shield, Briefcase, Building2,
   Compass, FileCheck, User, ChevronLeft, ChevronRight,
-  GraduationCap, Layers, BookOpen
+  GraduationCap, Layers, BookOpen, X
 } from 'lucide-react';
 
-export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }) => {
+export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse, mobileOpen = false, onCloseMobile }) => {
   const { user } = useAuth();
   const role = user?.role || 'CANDIDATE';
 
@@ -43,10 +43,11 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
   };
 
   const navItems = getNavItems();
-  const width = collapsed ? 64 : 220;
+  const isCollapsed = collapsed && !mobileOpen;
+  const width = isCollapsed ? 64 : 220;
 
   return (
-    <aside style={{
+    <aside className={`th-sidebar ${mobileOpen ? 'th-sidebar-open' : ''}`} style={{
       width: `${width}px`,
       minWidth: `${width}px`,
       height: '100vh',
@@ -68,12 +69,12 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
           height: '56px',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: collapsed ? 'center' : 'flex-start',
-          padding: collapsed ? '0' : '0 16px',
+          justifyContent: isCollapsed ? 'center' : 'space-between',
+          padding: isCollapsed ? '0' : '0 16px',
           borderBottom: '1px solid #f0f0f0',
         }}>
           <div
-            onClick={() => onNavigate('dashboard')}
+            onClick={() => { onNavigate('dashboard'); onCloseMobile?.(); }}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -93,7 +94,7 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
                 flexShrink: 0,
               }}
             />
-            {!collapsed && (
+            {!isCollapsed && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{
                   fontFamily: 'var(--font-display)',
@@ -119,6 +120,18 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
               </div>
             )}
           </div>
+
+          {!isCollapsed && onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="icon-btn th-sidebar-close-btn"
+              aria-label="Close navigation menu"
+              style={{ width: '30px', height: '30px' }}
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
         {/* Nav Items */}
@@ -129,15 +142,15 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
             return (
               <button
                 key={item.id}
-                onClick={() => onNavigate(item.id)}
-                title={collapsed ? item.label : ''}
+                onClick={() => { onNavigate(item.id); onCloseMobile?.(); }}
+                title={isCollapsed ? item.label : ''}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
                   width: '100%',
-                  padding: collapsed ? '10px 0' : '9px 12px',
-                  justifyContent: collapsed ? 'center' : 'flex-start',
+                  padding: isCollapsed ? '10px 0' : '9px 12px',
+                  justifyContent: isCollapsed ? 'center' : 'flex-start',
                   borderRadius: '8px',
                   background: isActive ? '#f5f5f5' : 'transparent',
                   color: isActive ? '#111' : '#777',
@@ -162,7 +175,7 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
                 }}
               >
                 <Icon size={18} style={{ flexShrink: 0 }} />
-                {!collapsed && (
+                {!isCollapsed && (
                   <span>{item.label}</span>
                 )}
               </button>
@@ -172,10 +185,10 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
       </div>
 
       {/* Bottom: Collapse */}
-      <div style={{ padding: '12px 8px', borderTop: '1px solid #f0f0f0' }}>
+      <div className="th-sidebar-collapse-wrap" style={{ padding: '12px 8px', borderTop: '1px solid #f0f0f0' }}>
         <button
           onClick={onToggleCollapse}
-          title={collapsed ? 'Expand' : 'Collapse'}
+          title={isCollapsed ? 'Expand' : 'Collapse'}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -194,7 +207,7 @@ export const Sidebar = ({ currentView, onNavigate, collapsed, onToggleCollapse }
           onMouseEnter={(e) => { e.currentTarget.style.background = '#fafafa'; e.currentTarget.style.color = '#555'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = '#aaa'; }}
         >
-          {collapsed ? <ChevronRight size={16} /> : (
+          {isCollapsed ? <ChevronRight size={16} /> : (
             <>
               <ChevronLeft size={16} />
               <span>Collapse</span>
