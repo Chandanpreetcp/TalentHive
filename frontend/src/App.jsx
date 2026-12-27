@@ -129,10 +129,12 @@ const AppContent = () => {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [currentView, setCurrentView] = useState(() => getDefaultViewForRole(user?.role));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Set default view whenever user or user role changes (e.g. login, logout, role switch)
   useEffect(() => {
     setCurrentView(getDefaultViewForRole(user?.role));
+    setMobileMenuOpen(false);
   }, [user?.id, user?.role, isAuthenticated]);
 
   if (isLoading) {
@@ -166,16 +168,26 @@ const AppContent = () => {
       backgroundColor: 'var(--bg-canvas)',
       overflow: 'hidden',
     }}>
+      <div
+        className={`th-sidebar-backdrop ${mobileMenuOpen ? 'th-sidebar-open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
       {/* Professional Collapsible Left Sidebar */}
       <Sidebar
         currentView={activeView}
-        onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))}
+        onNavigate={(view) => {
+          setCurrentView(sanitizeViewForRole(view, user?.role));
+          setMobileMenuOpen(false);
+        }}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       {/* Main Workspace Frame */}
-      <div style={{
+      <div className="th-main-pane" style={{
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
@@ -187,6 +199,7 @@ const AppContent = () => {
         <TopHeader
           currentView={activeView}
           onNavigate={(view) => setCurrentView(sanitizeViewForRole(view, user?.role))}
+          onToggleMobileMenu={() => setMobileMenuOpen((o) => !o)}
         />
 
         {/* View Component with Error Boundary */}
