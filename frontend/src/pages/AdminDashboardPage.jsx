@@ -234,7 +234,10 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
   }
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '32px 24px', fontFamily: 'var(--font-sans)' }}>
+    <div
+      className="th-page-container"
+      style={{ maxWidth: '1240px', margin: '0 auto', padding: '32px 24px', fontFamily: 'var(--font-sans)' }}
+    >
       {/* Toast Notification */}
       {toastMessage && (
         <div style={{
@@ -280,6 +283,7 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              flexShrink: 0,
             }}>
               <Shield size={20} />
             </div>
@@ -294,7 +298,7 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button
             onClick={handleRefresh}
             disabled={refreshing}
@@ -413,10 +417,10 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
           </div>
 
           {/* Actionable Queues Section */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '20px', marginBottom: '28px' }}>
             {/* Verification Queue Preview */}
-            <div className="card-white" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div className="card-white th-card-pad" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ fontWeight: 600, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Building2 size={16} />
                   <span>Pending Employer Verifications</span>
@@ -446,6 +450,8 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
                       background: 'var(--bg-canvas)',
                       border: '1px solid var(--border-light)',
                       borderRadius: 'var(--radius-xs)',
+                      flexWrap: 'wrap',
+                      gap: '8px',
                     }}>
                       <div>
                         <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{comp.companyName}</div>
@@ -467,8 +473,8 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
             </div>
 
             {/* Moderation & Abuse Queue Preview */}
-            <div className="card-white" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div className="card-white th-card-pad" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ fontWeight: 600, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <AlertTriangle size={16} color="#b45309" />
                   <span>Open Dispute & Abuse Reports</span>
@@ -498,6 +504,8 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
                       background: 'var(--bg-canvas)',
                       border: '1px solid var(--border-light)',
                       borderRadius: 'var(--radius-xs)',
+                      flexWrap: 'wrap',
+                      gap: '8px',
                     }}>
                       <div>
                         <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{disp.targetTitle || `Target #${disp.targetId}`}</div>
@@ -520,7 +528,7 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
           </div>
 
           {/* Hiring Workflow Pipeline Overview */}
-          <div className="card-white" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
+          <div className="card-white th-card-pad" style={{ padding: '24px', borderRadius: 'var(--radius-sm)' }}>
             <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '16px' }}>
               Platform-Wide Application Funnel
             </div>
@@ -559,7 +567,7 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
         <div>
           {/* Controls Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               {['ALL', 'PENDING', 'VERIFIED', 'FLAGGED', 'REJECTED'].map((st) => (
                 <button
                   key={st}
@@ -578,77 +586,79 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
 
           {/* Companies Table */}
           <div className="card-white" style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-sm)' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
-              <thead>
-                <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Company & Domain</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Employer Contact</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Location</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Verification Status</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredCompanies.map((c) => {
-                  const status = (c.verificationStatus || 'VERIFIED').toUpperCase();
-                  const isVerified = status === 'VERIFIED';
-                  const isPending = status === 'PENDING';
-                  const isFlagged = status === 'FLAGGED';
+            <div className="th-table-scroll">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Company & Domain</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Employer Contact</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Location</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Verification Status</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCompanies.map((c) => {
+                    const status = (c.verificationStatus || 'VERIFIED').toUpperCase();
+                    const isVerified = status === 'VERIFIED';
+                    const isPending = status === 'PENDING';
+                    const isFlagged = status === 'FLAGGED';
 
-                  return (
-                    <tr key={c.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>{c.companyName}</span>
-                          {c.website && (
-                            <a href={c.website} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-muted)' }}>
-                              <ExternalLink size={12} />
-                            </a>
-                          )}
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          {c.industry || 'General Industry'} • {c.companySize || 'Size N/A'}
-                        </div>
-                      </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div>{c.employerEmail || c.contactEmail}</div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{c.contactPhone || 'No phone'}</div>
-                      </td>
-                      <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
-                        {c.officeLocation || 'Remote / Unspecified'}
-                      </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '0.72rem',
-                          fontWeight: 600,
-                          padding: '3px 8px',
-                          borderRadius: '4px',
-                          background: isVerified ? '#dcfce7' : isPending ? '#fef3c7' : isFlagged ? '#fee2e2' : '#f1f2f4',
-                          color: isVerified ? '#15803d' : isPending ? '#b45309' : isFlagged ? '#b91c1c' : '#374151',
-                        }}>
-                          {isVerified && <Check size={12} />}
-                          {isPending && <Clock size={12} />}
-                          {isFlagged && <AlertTriangle size={12} />}
-                          <span>{status}</span>
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                        <button
-                          onClick={() => { setSelectedCompany(c); setVerificationNotes(c.verificationNotes || ''); }}
-                          className="btn btn-secondary"
-                          style={{ padding: '4px 12px', fontSize: '0.76rem' }}
-                        >
-                          Verify / Review
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    return (
+                      <tr key={c.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>{c.companyName}</span>
+                            {c.website && (
+                              <a href={c.website} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-muted)' }}>
+                                <ExternalLink size={12} />
+                              </a>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            {c.industry || 'General Industry'} • {c.companySize || 'Size N/A'}
+                          </div>
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div>{c.employerEmail || c.contactEmail}</div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{c.contactPhone || 'No phone'}</div>
+                        </td>
+                        <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
+                          {c.officeLocation || 'Remote / Unspecified'}
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.72rem',
+                            fontWeight: 600,
+                            padding: '3px 8px',
+                            borderRadius: '4px',
+                            background: isVerified ? '#dcfce7' : isPending ? '#fef3c7' : isFlagged ? '#fee2e2' : '#f1f2f4',
+                            color: isVerified ? '#15803d' : isPending ? '#b45309' : isFlagged ? '#b91c1c' : '#374151',
+                          }}>
+                            {isVerified && <Check size={12} />}
+                            {isPending && <Clock size={12} />}
+                            {isFlagged && <AlertTriangle size={12} />}
+                            <span>{status}</span>
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                          <button
+                            onClick={() => { setSelectedCompany(c); setVerificationNotes(c.verificationNotes || ''); }}
+                            className="btn btn-secondary"
+                            style={{ padding: '4px 12px', fontSize: '0.76rem' }}
+                          >
+                            Verify / Review
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -699,7 +709,7 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
                 ))}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                   Showing {filteredJobs.length} of {jobs.length} postings
                 </span>
@@ -741,165 +751,167 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
           </div>
 
           <div className="card-white" style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-sm)' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
-              <thead>
-                <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Job Title & Company</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Destination / Route</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Hiring Model</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Role Details</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Moderation</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredJobs.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} style={{ padding: '40px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                      No requisitions match the selected destination and status filters.
-                    </td>
+            <div className="th-table-scroll">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Job Title & Company</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Destination / Route</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Hiring Model</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Role Details</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Moderation</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
                   </tr>
-                ) : (
-                  filteredJobs.map((j) => {
-                    const modStatus = (j.moderationStatus || 'APPROVED').toUpperCase();
-                    const isApproved = modStatus === 'APPROVED';
-                    const isFlagged = modStatus === 'FLAGGED';
-                    const isSuspended = modStatus === 'SUSPENDED';
-                    const isForTalentHiveOnly = j.postingTarget === 'FOR_TALENTHIVE';
+                </thead>
+                <tbody>
+                  {filteredJobs.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ padding: '40px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                        No requisitions match the selected destination and status filters.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredJobs.map((j) => {
+                      const modStatus = (j.moderationStatus || 'APPROVED').toUpperCase();
+                      const isApproved = modStatus === 'APPROVED';
+                      const isFlagged = modStatus === 'FLAGGED';
+                      const isSuspended = modStatus === 'SUSPENDED';
+                      const isForTalentHiveOnly = j.postingTarget === 'FOR_TALENTHIVE';
 
-                    return (
-                      <tr key={j.id} style={{
-                        borderBottom: '1px solid var(--border-light)',
-                        background: isForTalentHiveOnly ? '#fcfaff' : 'transparent',
-                        transition: 'background 0.15s ease',
-                      }}>
-                        <td style={{ padding: '14px 16px' }}>
-                          <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{j.title}</div>
-                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            {j.companyName || 'Verified Employer'} • {j.department}
-                          </div>
-                          {j.clientCompanyName && (
-                            <div style={{ marginTop: '3px' }}>
-                              <span style={{
-                                fontSize: '0.66rem',
-                                fontWeight: 600,
-                                padding: '1px 6px',
-                                borderRadius: '4px',
-                                background: '#fef3c7',
-                                color: '#92400e',
-                              }}>
-                                Client: {j.clientCompanyName}
-                              </span>
+                      return (
+                        <tr key={j.id} style={{
+                          borderBottom: '1px solid var(--border-light)',
+                          background: isForTalentHiveOnly ? '#fcfaff' : 'transparent',
+                          transition: 'background 0.15s ease',
+                        }}>
+                          <td style={{ padding: '14px 16px' }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{j.title}</div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                              {j.companyName || 'Verified Employer'} • {j.department}
                             </div>
-                          )}
-                        </td>
-                        <td style={{ padding: '14px 16px' }}>
-                          {isForTalentHiveOnly ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                              <span style={{
-                                fontSize: '0.74rem',
-                                fontWeight: 600,
-                                padding: '4px 10px',
-                                borderRadius: 'var(--radius-full)',
-                                background: '#f5f3ff',
-                                color: '#6d28d9',
-                                border: '1.5px solid #c4b5fd',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px',
-                                width: 'fit-content'
-                              }}>
-                                <Sparkles size={12} color="#7c3aed" />
-                                ⚡ FOR TALENTHIVE ONLY
-                              </span>
-                              <span style={{ fontSize: '0.7rem', color: '#6d28d9', fontWeight: 500 }}>
-                                Private Staffing (Admin Only)
-                              </span>
-                            </div>
-                          ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                              <span style={{
-                                fontSize: '0.74rem',
-                                fontWeight: 600,
-                                padding: '4px 10px',
-                                borderRadius: 'var(--radius-full)',
-                                background: '#eff6ff',
-                                color: '#1d4ed8',
-                                border: '1.5px solid #bfdbfe',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px',
-                                width: 'fit-content'
-                              }}>
-                                <Users size={12} color="#2563eb" />
-                                👥 FOR CANDIDATES
-                              </span>
-                              <span style={{ fontSize: '0.7rem', color: '#2563eb', fontWeight: 500 }}>
-                                Shown to Candidates & Admin
-                              </span>
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ padding: '14px 16px' }}>
-                          <span style={{
-                            fontSize: '0.72rem',
-                            fontWeight: 600,
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            background: (j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? '#f1f5f9' : '#eff6ff',
-                            color: (j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? '#334155' : '#1d4ed8',
-                            border: '1px solid var(--border-light)',
-                          }}>
-                            {(j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? 'Direct Hiring' : 'Thru TalentHive'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
-                          <div>{j.opportunityType}</div>
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{j.openings} opening(s)</div>
-                        </td>
-                        <td style={{ padding: '14px 16px' }}>
-                          <span style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            fontSize: '0.72rem',
-                            fontWeight: 600,
-                            padding: '3px 8px',
-                            borderRadius: '4px',
-                            background: isApproved ? '#dcfce7' : isFlagged ? '#fee2e2' : isSuspended ? '#fef3c7' : '#f1f2f4',
-                            color: isApproved ? '#15803d' : isFlagged ? '#b91c1c' : isSuspended ? '#b45309' : '#374151',
-                          }}>
-                            {modStatus}
-                          </span>
-                        </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            {isForTalentHiveOnly && j.companyName?.toLowerCase() !== 'talenthive' && (
-                              <button
-                                onClick={() => handleCreateTalentHiveRequirement(j)}
-                                disabled={actionLoading}
-                                className="btn btn-primary"
-                                style={{ padding: '4px 10px', fontSize: '0.74rem', background: '#0c0d11' }}
-                                title="Create and publish separate official TalentHive requirement for candidates"
-                              >
-                                ⚡ Create TalentHive Requisition
-                              </button>
+                            {j.clientCompanyName && (
+                              <div style={{ marginTop: '3px' }}>
+                                <span style={{
+                                  fontSize: '0.66rem',
+                                  fontWeight: 600,
+                                  padding: '1px 6px',
+                                  borderRadius: '4px',
+                                  background: '#fef3c7',
+                                  color: '#92400e',
+                                }}>
+                                  Client: {j.clientCompanyName}
+                                </span>
+                              </div>
                             )}
-                            <button
-                              onClick={() => { setSelectedJob(j); setModerationNotes(j.moderationNotes || ''); }}
-                              className="btn btn-secondary"
-                              style={{ padding: '4px 12px', fontSize: '0.76rem' }}
-                            >
-                              Moderate
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            {isForTalentHiveOnly ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                <span style={{
+                                  fontSize: '0.74rem',
+                                  fontWeight: 600,
+                                  padding: '4px 10px',
+                                  borderRadius: 'var(--radius-full)',
+                                  background: '#f5f3ff',
+                                  color: '#6d28d9',
+                                  border: '1.5px solid #c4b5fd',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  width: 'fit-content'
+                                }}>
+                                  <Sparkles size={12} color="#7c3aed" />
+                                  ⚡ FOR TALENTHIVE ONLY
+                                </span>
+                                <span style={{ fontSize: '0.7rem', color: '#6d28d9', fontWeight: 500 }}>
+                                  Private Staffing (Admin Only)
+                                </span>
+                              </div>
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                <span style={{
+                                  fontSize: '0.74rem',
+                                  fontWeight: 600,
+                                  padding: '4px 10px',
+                                  borderRadius: 'var(--radius-full)',
+                                  background: '#eff6ff',
+                                  color: '#1d4ed8',
+                                  border: '1.5px solid #bfdbfe',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  width: 'fit-content'
+                                }}>
+                                  <Users size={12} color="#2563eb" />
+                                  👥 FOR CANDIDATES
+                                </span>
+                                <span style={{ fontSize: '0.7rem', color: '#2563eb', fontWeight: 500 }}>
+                                  Shown to Candidates & Admin
+                                </span>
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            <span style={{
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              background: (j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? '#f1f5f9' : '#eff6ff',
+                              color: (j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? '#334155' : '#1d4ed8',
+                              border: '1px solid var(--border-light)',
+                            }}>
+                              {(j.hiringType === 'DIRECT' || j.hiringType === 'DIRECT_HIRING') ? 'Direct Hiring' : 'Thru TalentHive'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
+                            <div>{j.opportunityType}</div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{j.openings} opening(s)</div>
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              padding: '3px 8px',
+                              borderRadius: '4px',
+                              background: isApproved ? '#dcfce7' : isFlagged ? '#fee2e2' : isSuspended ? '#fef3c7' : '#f1f2f4',
+                              color: isApproved ? '#15803d' : isFlagged ? '#b91c1c' : isSuspended ? '#b45309' : '#374151',
+                            }}>
+                              {modStatus}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              {isForTalentHiveOnly && j.companyName?.toLowerCase() !== 'talenthive' && (
+                                <button
+                                  onClick={() => handleCreateTalentHiveRequirement(j)}
+                                  disabled={actionLoading}
+                                  className="btn btn-primary"
+                                  style={{ padding: '4px 10px', fontSize: '0.74rem', background: '#0c0d11' }}
+                                  title="Create and publish separate official TalentHive requirement for candidates"
+                                >
+                                  ⚡ Create TalentHive Requisition
+                                </button>
+                              )}
+                              <button
+                                onClick={() => { setSelectedJob(j); setModerationNotes(j.moderationNotes || ''); }}
+                                className="btn btn-secondary"
+                                style={{ padding: '4px 12px', fontSize: '0.76rem' }}
+                              >
+                                Moderate
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -917,7 +929,8 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
                 border: '1px solid var(--border-light)',
                 borderRadius: 'var(--radius-sm)',
                 padding: '6px 12px',
-                width: '260px',
+                width: '100%',
+                maxWidth: '260px',
               }}>
                 <Search size={14} color="var(--text-muted)" />
                 <input
@@ -969,74 +982,76 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
           </div>
 
           <div className="card-white" style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-sm)' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
-              <thead>
-                <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>User Identity</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Role</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Phone</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Account Status</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((u) => {
-                  const isActive = u.status === 'ACTIVE';
-                  const isSuspended = u.status === 'SUSPENDED';
+            <div className="th-table-scroll">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>User Identity</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Role</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Phone</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Account Status</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((u) => {
+                    const isActive = u.status === 'ACTIVE';
+                    const isSuspended = u.status === 'SUSPENDED';
 
-                  return (
-                    <tr key={u.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                          {u.firstName} {u.lastName}
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{u.email}</div>
-                      </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span style={{
-                          fontSize: '0.72rem',
-                          fontWeight: 600,
-                          padding: '2px 8px',
-                          borderRadius: '4px',
-                          background: u.role === 'ADMIN' ? 'var(--primary)' : u.role === 'EMPLOYER' ? '#f3e5f5' : '#e4eefb',
-                          color: u.role === 'ADMIN' ? '#ffffff' : u.role === 'EMPLOYER' ? '#6b21a8' : '#0b5394',
-                        }}>
-                          {u.role}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
-                        {u.phone || 'N/A'}
-                      </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '0.72rem',
-                          fontWeight: 600,
-                          padding: '3px 8px',
-                          borderRadius: '4px',
-                          background: isActive ? '#dcfce7' : isSuspended ? '#fee2e2' : '#f1f2f4',
-                          color: isActive ? '#15803d' : isSuspended ? '#991b1b' : '#374151',
-                        }}>
-                          {isActive ? <Check size={12} /> : <AlertTriangle size={12} />}
-                          <span>{u.status}</span>
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                        <button
-                          onClick={() => { setSelectedUser(u); setUserNotes(''); }}
-                          className="btn btn-secondary"
-                          style={{ padding: '4px 12px', fontSize: '0.76rem' }}
-                        >
-                          Manage Access
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    return (
+                      <tr key={u.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
+                            {u.firstName} {u.lastName}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{u.email}</div>
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <span style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 600,
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            background: u.role === 'ADMIN' ? 'var(--primary)' : u.role === 'EMPLOYER' ? '#f3e5f5' : '#e4eefb',
+                            color: u.role === 'ADMIN' ? '#ffffff' : u.role === 'EMPLOYER' ? '#6b21a8' : '#0b5394',
+                          }}>
+                            {u.role}
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
+                          {u.phone || 'N/A'}
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.72rem',
+                            fontWeight: 600,
+                            padding: '3px 8px',
+                            borderRadius: '4px',
+                            background: isActive ? '#dcfce7' : isSuspended ? '#fee2e2' : '#f1f2f4',
+                            color: isActive ? '#15803d' : isSuspended ? '#991b1b' : '#374151',
+                          }}>
+                            {isActive ? <Check size={12} /> : <AlertTriangle size={12} />}
+                            <span>{u.status}</span>
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                          <button
+                            onClick={() => { setSelectedUser(u); setUserNotes(''); }}
+                            className="btn btn-secondary"
+                            style={{ padding: '4px 12px', fontSize: '0.76rem' }}
+                          >
+                            Manage Access
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1045,7 +1060,7 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
       {activeTab === 'disputes' && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               {['ALL', 'PENDING', 'INVESTIGATING', 'RESOLVED', 'DISMISSED'].map((st) => (
                 <button
                   key={st}
@@ -1072,63 +1087,65 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
             </div>
           ) : (
             <div className="card-white" style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-sm)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
-                <thead>
-                  <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Target & Reason</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Description</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Reported By</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>Status</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredDisputes.map((d) => (
-                    <tr key={d.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                          {d.targetTitle || `${d.targetType} #${d.targetId}`}
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 600 }}>
-                          {d.reason?.replace(/_/g, ' ')}
-                        </div>
-                      </td>
-                      <td style={{ padding: '14px 16px', color: 'var(--text-main)', maxWidth: '300px' }}>
-                        <div style={{ fontSize: '0.8rem', lineHeight: 1.4 }}>{d.description}</div>
-                        {d.resolutionNotes && (
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                            <strong>Resolution:</strong> {d.resolutionNotes}
-                          </div>
-                        )}
-                      </td>
-                      <td style={{ padding: '14px 16px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        {d.reportedByEmail || 'Anonymous'}
-                      </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span style={{
-                          fontSize: '0.72rem',
-                          fontWeight: 600,
-                          padding: '3px 8px',
-                          borderRadius: '4px',
-                          background: d.status === 'RESOLVED' ? '#dcfce7' : d.status === 'PENDING' ? '#fee2e2' : '#f1f2f4',
-                          color: d.status === 'RESOLVED' ? '#15803d' : d.status === 'PENDING' ? '#991b1b' : '#374151',
-                        }}>
-                          {d.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                        <button
-                          onClick={() => { setSelectedDispute(d); setResolutionNotes(d.resolutionNotes || ''); }}
-                          className="btn btn-secondary"
-                          style={{ padding: '4px 12px', fontSize: '0.76rem' }}
-                        >
-                          Resolve
-                        </button>
-                      </td>
+              <div className="th-table-scroll">
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Target & Reason</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Description</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Reported By</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Status</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {filteredDisputes.map((d) => (
+                      <tr key={d.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
+                            {d.targetTitle || `${d.targetType} #${d.targetId}`}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 600 }}>
+                            {d.reason?.replace(/_/g, ' ')}
+                          </div>
+                        </td>
+                        <td style={{ padding: '14px 16px', color: 'var(--text-main)', maxWidth: '300px' }}>
+                          <div style={{ fontSize: '0.8rem', lineHeight: 1.4 }}>{d.description}</div>
+                          {d.resolutionNotes && (
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                              <strong>Resolution:</strong> {d.resolutionNotes}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ padding: '14px 16px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                          {d.reportedByEmail || 'Anonymous'}
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <span style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 600,
+                            padding: '3px 8px',
+                            borderRadius: '4px',
+                            background: d.status === 'RESOLVED' ? '#dcfce7' : d.status === 'PENDING' ? '#fee2e2' : '#f1f2f4',
+                            color: d.status === 'RESOLVED' ? '#15803d' : d.status === 'PENDING' ? '#991b1b' : '#374151',
+                          }}>
+                            {d.status}
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                          <button
+                            onClick={() => { setSelectedDispute(d); setResolutionNotes(d.resolutionNotes || ''); }}
+                            className="btn btn-secondary"
+                            style={{ padding: '4px 12px', fontSize: '0.76rem' }}
+                          >
+                            Resolve
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -1144,48 +1161,50 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
           </div>
 
           <div className="card-white" style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-sm)' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
-              <thead>
-                <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Timestamp</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Admin Actor</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Action</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Target Entity</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700 }}>Details & Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {auditLogs.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                    <td style={{ padding: '12px 16px', fontSize: '0.76rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                      {log.timestamp ? new Date(log.timestamp).toLocaleString() : 'Recent'}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontWeight: 600 }}>
-                      {log.adminEmail}
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <span style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 800,
-                        padding: '2px 8px',
-                        borderRadius: '4px',
-                        background: 'var(--primary)',
-                        color: '#ffffff',
-                        letterSpacing: '0.04em',
-                      }}>
-                        {log.action}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>
-                      <strong>{log.targetType}:</strong> {log.targetName || `#${log.targetId}`}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      {log.details || '—'}
-                    </td>
+            <div className="th-table-scroll">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border-light)', textAlign: 'left' }}>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Timestamp</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Admin Actor</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Action</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Target Entity</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 700 }}>Details & Notes</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {auditLogs.map((log) => (
+                    <tr key={log.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                      <td style={{ padding: '12px 16px', fontSize: '0.76rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                        {log.timestamp ? new Date(log.timestamp).toLocaleString() : 'Recent'}
+                      </td>
+                      <td style={{ padding: '12px 16px', fontWeight: 600 }}>
+                        {log.adminEmail}
+                      </td>
+                      <td style={{ padding: '12px 16px' }}>
+                        <span style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 800,
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          background: 'var(--primary)',
+                          color: '#ffffff',
+                          letterSpacing: '0.04em',
+                        }}>
+                          {log.action}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>
+                        <strong>{log.targetType}:</strong> {log.targetName || `#${log.targetId}`}
+                      </td>
+                      <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {log.details || '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1527,4 +1546,3 @@ export const AdminDashboardPage = ({ onNavigateBack, onNavigateToRequirements })
 };
 
 export default AdminDashboardPage;
-
