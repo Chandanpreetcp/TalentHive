@@ -102,12 +102,15 @@ export const DashboardPage = ({ onNavigate }) => {
   );
 
   return (
-    <div style={{
-      maxWidth: '1240px',
-      margin: '0 auto',
-      padding: '36px 32px 80px',
-      width: '100%',
-    }}>
+    <div
+      className="th-page-container"
+      style={{
+        maxWidth: '1240px',
+        margin: '0 auto',
+        padding: '36px 32px 80px',
+        width: '100%',
+      }}
+    >
       
       {/* Toast Alert */}
       {toastMessage && (
@@ -175,7 +178,7 @@ export const DashboardPage = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <button
                 onClick={handleRefresh}
                 disabled={refreshing}
@@ -207,7 +210,7 @@ export const DashboardPage = ({ onNavigate }) => {
           {/* 4 Executive KPI Cards */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: '16px',
             marginBottom: '32px',
           }}>
@@ -309,12 +312,7 @@ export const DashboardPage = ({ onNavigate }) => {
           </div>
 
           {/* 2-Column Responsive Operational Grid */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1.2fr)',
-            gap: '24px',
-            alignItems: 'start',
-          }}>
+          <div className="th-admin-two-col">
             
             {/* Left Column */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -327,9 +325,9 @@ export const DashboardPage = ({ onNavigate }) => {
                 padding: '24px',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                   <div>
-                    <h2 style={{ fontSize: '1.05rem', fontWeight: 600, margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h2 style={{ fontSize: '1.05rem', fontWeight: 600, margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <Building2 size={16} />
                       <span>Employer Verification Queue</span>
                       {pendingCompanies.length > 0 && (
@@ -424,7 +422,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 padding: '24px',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                   <div>
                     <h2 style={{ fontSize: '1.05rem', fontWeight: 600, margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Briefcase size={16} />
@@ -653,7 +651,7 @@ export const DashboardPage = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <button
                 onClick={() => onNavigate && onNavigate('workforce-requirements')}
                 className="btn btn-primary"
@@ -675,7 +673,7 @@ export const DashboardPage = ({ onNavigate }) => {
           {/* 4 Employer KPI Cards */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: '16px',
             marginBottom: '32px',
           }}>
@@ -762,7 +760,7 @@ export const DashboardPage = ({ onNavigate }) => {
             boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
             marginBottom: '32px',
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
               <div>
                 <h2 style={{ fontSize: '1.05rem', fontWeight: 600, margin: '0 0 4px 0' }}>
                   Active Job Requisitions & Talent Demand
@@ -872,15 +870,18 @@ export const DashboardPage = ({ onNavigate }) => {
       {roleName === 'CANDIDATE' && (
         <div>
           {/* Welcome & Search Banner */}
-          <div style={{
-            background: '#fff',
-            border: '1px solid #eee',
-            borderRadius: '16px',
-            padding: '32px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-            marginBottom: '28px',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
+          <div
+            className="th-card-pad"
+            style={{
+              background: '#fff',
+              border: '1px solid #eee',
+              borderRadius: '16px',
+              padding: '32px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+              marginBottom: '28px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
               <div>
                 <span style={{
                   fontSize: '0.75rem',
@@ -927,7 +928,8 @@ export const DashboardPage = ({ onNavigate }) => {
               border: '1px solid #e5e5e5',
             }}>
               <div style={{
-                flex: '1 1 280px',
+                flex: '1 1 200px',
+                minWidth: 0,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
@@ -947,7 +949,8 @@ export const DashboardPage = ({ onNavigate }) => {
               </div>
 
               <div style={{
-                flex: '1 1 240px',
+                flex: '1 1 200px',
+                minWidth: 0,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
@@ -980,7 +983,7 @@ export const DashboardPage = ({ onNavigate }) => {
           {/* 3 Candidate Quick Metrics */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: '16px',
             marginBottom: '32px',
           }}>
@@ -1041,14 +1044,17 @@ export const DashboardPage = ({ onNavigate }) => {
           </div>
 
           {/* Recommended Jobs */}
-          <div style={{
-            background: '#fff',
-            border: '1px solid #eee',
-            borderRadius: '12px',
-            padding: '24px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+          <div
+            className="th-card-pad"
+            style={{
+              background: '#fff',
+              border: '1px solid #eee',
+              borderRadius: '12px',
+              padding: '24px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <h2 style={{ fontSize: '1.05rem', fontWeight: 600, margin: '0 0 4px 0' }}>
                   Recommended Openings For You
@@ -1092,7 +1098,7 @@ export const DashboardPage = ({ onNavigate }) => {
                   }}
                 >
                   {/* Left: Avatar + Title & Company info */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 500px', minWidth: '280px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 260px', minWidth: 0 }}>
                     <div style={{
                       width: '38px',
                       height: '38px',
@@ -1109,8 +1115,8 @@ export const DashboardPage = ({ onNavigate }) => {
                       {(j.companyName || 'T').charAt(0)}
                     </div>
 
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 700, fontSize: '0.925rem', color: '#111' }}>
                           {j.companyName || 'TalentHive Partner'}
                         </span>
@@ -1124,7 +1130,7 @@ export const DashboardPage = ({ onNavigate }) => {
                         {j.title}
                       </div>
 
-                      <div style={{ fontSize: '0.8rem', color: '#666', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ fontSize: '0.8rem', color: '#666', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span>📍 {j.location || 'Remote'}</span>
                         <span>•</span>
                         <span>{j.openings || 1} Openings</span>
@@ -1133,7 +1139,7 @@ export const DashboardPage = ({ onNavigate }) => {
                   </div>
 
                   {/* Right: Badge & Action */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                     <span style={{
                       fontSize: '0.75rem',
                       fontWeight: 600,
