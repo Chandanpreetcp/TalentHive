@@ -427,12 +427,15 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
   };
 
   return (
-    <div style={{
-      maxWidth: '1040px',
-      margin: '0 auto',
-      padding: '36px 20px 80px',
-      width: '100%',
-    }}>
+    <div
+      className="th-page-container"
+      style={{
+        maxWidth: '1040px',
+        margin: '0 auto',
+        padding: '36px 20px 80px',
+        width: '100%',
+      }}
+    >
       {/* Toast Notification */}
       {toastMessage && (
         <div style={{
@@ -494,8 +497,10 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
         marginBottom: '20px',
         background: '#ffffff',
         padding: '6px',
-        borderRadius: 'var(--radius-full)',
+        borderRadius: '14px',
         width: 'fit-content',
+        maxWidth: '100%',
+        flexWrap: 'wrap',
         border: '1px solid var(--border-light)',
       }}>
         <button
@@ -506,12 +511,13 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
             color: activeTab === 'applications' ? '#ffffff' : 'var(--text-secondary)',
             fontWeight: 800,
             fontSize: '0.86rem',
-            padding: '8px 20px',
+            padding: '8px 14px',
             borderRadius: 'var(--radius-full)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            whiteSpace: 'nowrap',
             transition: 'var(--transition-fast)',
           }}
         >
@@ -526,12 +532,13 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
             color: activeTab === 'saved' ? '#ffffff' : 'var(--text-secondary)',
             fontWeight: 800,
             fontSize: '0.86rem',
-            padding: '8px 20px',
+            padding: '8px 14px',
             borderRadius: 'var(--radius-full)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            whiteSpace: 'nowrap',
             transition: 'var(--transition-fast)',
           }}
         >
@@ -543,7 +550,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
       {activeTab === 'applications' ? (
         <>
           {/* Hero Header */}
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             padding: '32px',
             marginBottom: '24px',
             position: 'relative',
@@ -679,7 +686,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
           {filteredApps.map((app) => (
             <div
               key={app.id}
-              className="card-white"
+              className="card-white th-card-pad"
               style={{
                 padding: '24px 28px',
                 transition: 'var(--transition)',
@@ -928,7 +935,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
                   {/* Offer Details */}
                   <div style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
                     gap: '12px',
                     marginBottom: '14px',
                     padding: '12px 14px',
@@ -1146,7 +1153,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
         /* ============================================================ */
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Saved Jobs Header Card */}
-          <div className="card-white" style={{ padding: '28px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '28px' }}>
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -1265,7 +1272,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
                   return (
                     <div
                       key={item.id}
-                      className="card-white"
+                      className="card-white th-card-pad"
                       style={{
                         padding: '24px',
                         display: 'flex',
@@ -1282,7 +1289,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
                         gap: '12px',
                         flexWrap: 'wrap',
                       }}>
-                        <div style={{ flex: 1, minWidth: '240px' }}>
+                        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                           <h2 style={{
                             fontSize: '1.18rem',
                             fontWeight: 800,
@@ -1343,8 +1350,9 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
                         alignItems: 'flex-start',
                         justifyContent: 'space-between',
                         gap: '12px',
+                        flexWrap: 'wrap',
                       }}>
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                           <div style={{
                             fontSize: '0.74rem',
                             fontWeight: 800,
@@ -1460,7 +1468,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
           zIndex: 60,
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             maxWidth: '620px',
             width: '100%',
             maxHeight: '90vh',
@@ -1553,7 +1561,7 @@ export const ApplicationTrackerPage = ({ onNavigateBack, onNavigateToJobFeed }) 
                 <div style={{ fontSize: '0.92rem', fontWeight: 700 }}>{selectedApp.candidateFullName} ({selectedApp.candidateHeadline || 'Candidate'})</div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '14px' }}>
                 <div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Contact Email</div>
                   <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>{selectedApp.candidateEmail}</div>
