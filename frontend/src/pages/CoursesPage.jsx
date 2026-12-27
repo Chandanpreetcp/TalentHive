@@ -108,7 +108,7 @@ export const CoursesPage = () => {
   const enrolledList = (courses || []).filter(c => enrolledCourseIds.includes(c.id));
 
   return (
-    <div style={{
+    <div className="th-page-container" style={{
       maxWidth: '1240px',
       margin: '0 auto',
       padding: '36px 32px 80px',
@@ -149,7 +149,7 @@ export const CoursesPage = () => {
         gap: '16px',
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
             <span style={{
               fontSize: '0.75rem',
               fontWeight: 600,
@@ -178,6 +178,8 @@ export const CoursesPage = () => {
         <div style={{
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          maxWidth: '100%',
           gap: '4px',
           background: '#f5f5f5',
           padding: '4px',
@@ -221,7 +223,7 @@ export const CoursesPage = () => {
       {activeTab === 'browse' && (
         <>
           {/* Discovery Filter & Search Bar */}
-          <div style={{
+          <div className="th-card-pad" style={{
             background: '#fff',
             border: '1px solid #eee',
             borderRadius: '14px',
@@ -235,7 +237,8 @@ export const CoursesPage = () => {
             {/* Search Input Row */}
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{
-                flex: '1 1 340px',
+                flex: '1 1 220px',
+                minWidth: 0,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
@@ -260,7 +263,7 @@ export const CoursesPage = () => {
               </div>
 
               {/* Pricing Filter */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.825rem', color: '#666', fontWeight: 500 }}>Pricing:</span>
                 {[
                   { id: 'ALL', label: 'All' },
@@ -322,6 +325,7 @@ export const CoursesPage = () => {
               return (
                 <div
                   key={c.id}
+                  className="th-card-pad"
                   style={{
                     background: '#fff',
                     border: '1px solid #eee',
@@ -347,7 +351,7 @@ export const CoursesPage = () => {
                     gap: '20px',
                   }}>
                     {/* Left Column: Icon + Course Title + Instructor + Metadata */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: '1 1 560px', minWidth: '300px' }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: '1 1 300px', minWidth: 0 }}>
                       <div style={{
                         width: '42px',
                         height: '42px',
@@ -362,8 +366,8 @@ export const CoursesPage = () => {
                         <BookOpen size={20} />
                       </div>
 
-                      <div style={{ flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '2px' }}>
                           <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#888' }}>
                             {c.field}
                           </span>
@@ -397,7 +401,7 @@ export const CoursesPage = () => {
                       justifyContent: 'center',
                       gap: '10px',
                       flexShrink: 0,
-                      minWidth: '160px',
+                      minWidth: 0,
                     }}>
                       <span style={{
                         fontSize: '0.8rem',
@@ -412,7 +416,7 @@ export const CoursesPage = () => {
                         {c.pricingType === 'FREE' ? 'Free Course' : `${c.price} Certified`}
                       </span>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <button
                           onClick={() => setExpandedCourseId(isExpanded ? null : c.id)}
                           style={{
@@ -470,7 +474,7 @@ export const CoursesPage = () => {
                       <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#111', marginBottom: '10px' }}>
                         Curriculum Syllabus ({c.lessons.length} Modules & Assessments):
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '8px' }}>
                         {c.lessons.map((les) => (
                           <div key={les.id} style={{
                             display: 'flex',
@@ -532,6 +536,7 @@ export const CoursesPage = () => {
               return (
                 <div
                   key={c.id}
+                  className="th-card-pad"
                   style={{
                     background: '#fff',
                     border: '1px solid #eee',
@@ -543,7 +548,7 @@ export const CoursesPage = () => {
                   {/* Top Status & Certificate Button */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '18px' }}>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
                         <span style={{
                           fontSize: '0.75rem',
                           fontWeight: 600,
@@ -627,8 +632,8 @@ export const CoursesPage = () => {
                   </div>
 
                   {/* Interactive Lesson Checklist */}
-                  <div style={{ background: '#fafafa', borderRadius: '12px', padding: '20px', border: '1px solid #eee' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                  <div className="th-card-pad" style={{ background: '#fafafa', borderRadius: '12px', padding: '20px', border: '1px solid #eee' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                       <span style={{ fontWeight: 600, fontSize: '0.925rem', color: '#111' }}>
                         Interactive Course Curriculum Checklist
                       </span>
@@ -648,6 +653,8 @@ export const CoursesPage = () => {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: '12px',
                               padding: '12px 16px',
                               background: '#fff',
                               borderRadius: '8px',
@@ -656,7 +663,7 @@ export const CoursesPage = () => {
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 200px', minWidth: 0 }}>
                               <div style={{
                                 width: '22px',
                                 height: '22px',
@@ -667,6 +674,7 @@ export const CoursesPage = () => {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 color: '#fff',
+                                flexShrink: 0,
                               }}>
                                 {isChecked && <Check size={14} />}
                               </div>
@@ -681,7 +689,7 @@ export const CoursesPage = () => {
                               </div>
                             </div>
 
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                               <span style={{
                                 fontSize: '0.72rem',
                                 padding: '2px 8px',
