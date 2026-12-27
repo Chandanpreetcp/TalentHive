@@ -9,7 +9,7 @@ import {
   Search, MapPin, Briefcase, Building2, CheckCircle2,
   Bookmark, BookmarkCheck, Share2, Shield, Sparkles,
   X, Send, Check, AlertCircle, FileText, ExternalLink,
-  ArrowUpDown, Award, Clock, Users, Zap
+  ArrowUpDown, ArrowLeft, Award, Clock, Users, Zap
 } from 'lucide-react';
 
 const FILTER_PILLS = [
@@ -50,6 +50,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedJob, setSelectedJob] = useState(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
 
   // Filters & Sorting
   const [searchQuery, setSearchQuery] = useState('');
@@ -139,10 +140,12 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
 
   const handleSelectJob = (job) => {
     setSelectedJob(job);
+    setMobileShowDetail(true);
     const url = new URL(window.location.href);
     url.searchParams.set('vjk', job.id);
     window.history.replaceState({}, '', url.toString());
 
+    document.querySelector('.th-main-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
     if (detailPaneRef.current) {
       detailPaneRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -325,7 +328,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
   const isFiltersActive = searchQuery || searchLocation || activeFilter !== 'all' || activeSkillTag;
 
   return (
-    <div style={{
+    <div className="th-page-container" style={{
       maxWidth: '1320px',
       margin: '0 auto',
       padding: '24px 20px 80px',
@@ -394,7 +397,8 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
         }}>
           {/* What Input */}
           <div style={{
-            flex: '1 1 360px',
+            flex: '1 1 220px',
+            minWidth: 0,
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
@@ -433,7 +437,8 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
 
           {/* Where Input */}
           <div style={{
-            flex: '1 1 280px',
+            flex: '1 1 200px',
+            minWidth: 0,
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
@@ -472,6 +477,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           <button
             type="submit"
             style={{
+              flex: '0 1 auto',
               padding: '12px 28px',
               borderRadius: '8px',
               background: '#111827',
@@ -677,23 +683,11 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
         </div>
       ) : (
         /* Indeed Master-Detail Split Pane Layout */
-        <div style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: '20px',
-          marginTop: '8px',
-        }}>
+        <div className="th-job-split">
           {/* ========================================================================= */}
           {/* LEFT COLUMN: Job Card Feed (~450px width)                                */}
           {/* ========================================================================= */}
-          <div style={{
-            flex: '0 0 450px',
-            maxWidth: '470px',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-          }}>
+          <div className={`th-job-list ${mobileShowDetail ? 'th-mobile-hide' : ''}`}>
             {filteredAndSortedJobs.map((job) => {
               const isSelected = selectedJob?.id === job.id;
               const isSaved = savedJobs.has(job.id);
@@ -919,13 +913,8 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
           {selectedJob && (
             <div
               ref={detailPaneRef}
+              className={`th-job-detail ${!mobileShowDetail ? 'th-mobile-hide' : ''}`}
               style={{
-                flex: '1 1 0',
-                minWidth: '500px',
-                position: 'sticky',
-                top: '20px',
-                maxHeight: 'calc(100vh - 40px)',
-                overflowY: 'auto',
                 background: '#ffffff',
                 border: '1px solid #d4d4d4',
                 borderRadius: '12px',
@@ -936,6 +925,16 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                 gap: '24px',
               }}
             >
+              <button
+                type="button"
+                onClick={() => setMobileShowDetail(false)}
+                className="btn btn-secondary th-mobile-only-btn"
+                style={{ alignSelf: 'flex-start', padding: '7px 14px', fontSize: '0.84rem' }}
+              >
+                <ArrowLeft size={15} />
+                <span>Back to jobs</span>
+              </button>
+
               {/* Header Box */}
               <div style={{ borderBottom: '1px solid #e0e0e0', paddingBottom: '20px' }}>
                 <h1 style={{
@@ -972,7 +971,7 @@ export const JobFeedPage = ({ onNavigateToProfile, onNavigateToApplications }) =
                       Admin View Mode
                     </span>
                   ) : appliedJobs.has(selectedJob.id) ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                       <span style={{
                         display: 'inline-flex',
                         alignItems: 'center',
