@@ -625,18 +625,23 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
   const initials = (profile?.candidateFirstName?.[0] || 'C') + (profile?.candidateLastName?.[0] || '');
 
   return (
-    <div style={{
-      maxWidth: '1080px',
-      margin: '0 auto',
-      padding: '36px 20px 90px',
-      width: '100%',
-    }}>
+    <div
+      className="th-page-container"
+      style={{
+        maxWidth: '1080px',
+        margin: '0 auto',
+        padding: '36px 20px 90px',
+        width: '100%',
+      }}
+    >
       {/* Top Bar with Back & Share */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         marginBottom: '24px',
+        flexWrap: 'wrap',
+        gap: '10px',
       }}>
         <button
           onClick={onNavigateBack}
@@ -647,7 +652,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           <span>Dashboard</span>
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button
             onClick={handleShareProfile}
             className="btn btn-secondary"
@@ -706,7 +711,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
       )}
 
       {/* Main Candidate Header Card */}
-      <div className="card-white" style={{
+      <div className="card-white th-card-pad" style={{
         padding: '36px',
         marginBottom: '28px',
         position: 'relative',
@@ -725,7 +730,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
             justifyContent: 'space-between',
             gap: '20px',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap', flex: '1 1 240px', minWidth: 0 }}>
               {/* Monogram Avatar */}
               <div style={{
                 width: '80px',
@@ -746,8 +751,8 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 {initials}
               </div>
 
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+              <div style={{ minWidth: 0, flex: '1 1 200px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
                   <h1 style={{
                     fontSize: '1.85rem',
                     fontWeight: 800,
@@ -898,7 +903,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
             )}
 
             {/* Social / Portfolio Links */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: 'auto' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: 'auto', flexWrap: 'wrap' }}>
               {profile?.linkedinUrl && (
                 <a
                   href={profile.linkedinUrl}
@@ -953,8 +958,8 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
             flexDirection: 'column',
             gap: '10px',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <Sparkles size={16} style={{ color: 'var(--primary-black)' }} />
                 <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--primary-black)' }}>
                   Profile Strength: {completionScore}%
@@ -1020,7 +1025,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
       {/* Main Grid: Left Column (Experience, Education, Bio) + Right Column (Preferences, Skills, Resume) */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
         gap: '24px',
         alignItems: 'start',
       }}>
@@ -1028,12 +1033,14 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
           {/* Section: Professional Summary */}
-          <div className="card-white" style={{ padding: '28px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '28px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '16px',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <FileText size={18} />
@@ -1060,12 +1067,14 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           </div>
 
           {/* Section: Work Experience */}
-          <div className="card-white" style={{ padding: '28px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '28px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '20px',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}>
               <div>
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1124,8 +1133,8 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                       transition: 'var(--transition)',
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                      <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ minWidth: 0, flex: '1 1 180px' }}>
                         <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--primary-black)' }}>
                           {exp.jobTitle}
                         </div>
@@ -1210,12 +1219,14 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           </div>
 
           {/* Section: Education */}
-          <div className="card-white" style={{ padding: '28px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '28px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '20px',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}>
               <div>
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1273,16 +1284,18 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'flex-start',
+                      flexWrap: 'wrap',
+                      gap: '10px',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: '1 1 180px' }}>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: 'var(--primary-black)' }}>
                         {edu.degree} {edu.fieldOfStudy && `in ${edu.fieldOfStudy}`}
                       </div>
                       <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)', marginTop: '2px' }}>
                         {edu.institution} {edu.location && `• ${edu.location}`}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', fontSize: '0.78rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', fontSize: '0.78rem', flexWrap: 'wrap' }}>
                         <span style={{ color: 'var(--text-muted)' }}>
                           {edu.startDate || 'Start'} – {edu.isCurrent ? 'Present (Enrolled)' : (edu.endDate || 'Graduated')}
                         </span>
@@ -1325,12 +1338,14 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           </div>
 
           {/* Section: Certifications & Licenses */}
-          <div className="card-white" style={{ padding: '28px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '28px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '20px',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}>
               <div>
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1388,9 +1403,11 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '10px',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: '1 1 180px' }}>
                       <div style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--primary-black)' }}>
                         {cert.name}
                       </div>
@@ -1437,12 +1454,14 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
           {/* Section: Resumes & Documents Management */}
-          <div className="card-white" style={{ padding: '24px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '24px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '16px',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}>
               <div>
                 <h2 style={{ fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1506,8 +1525,8 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                       gap: '10px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 180px' }}>
                         <div style={{
                           width: '36px',
                           height: '36px',
@@ -1522,7 +1541,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                           <FileText size={18} />
                         </div>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                             <a
                               href={resumeApi.getDownloadUrl(r.id)}
                               target="_blank"
@@ -1539,6 +1558,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                                 alignItems: 'center',
                                 gap: '5px',
                                 cursor: 'pointer',
+                                maxWidth: '100%',
                               }}
                               onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                               onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
@@ -1635,6 +1655,8 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                       paddingTop: '8px',
                       borderTop: '1px solid var(--border-light)',
                       fontSize: '0.74rem',
+                      flexWrap: 'wrap',
+                      gap: '8px',
                     }}>
                       <span style={{ color: 'var(--text-muted)' }}>
                         {r.updatedAt ? `Updated ${new Date(r.updatedAt).toLocaleDateString()}` : 'Uploaded recently'}
@@ -1672,12 +1694,14 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           </div>
 
           {/* Section: Job & Career Preferences (Indeed-Style) */}
-          <div className="card-white" style={{ padding: '24px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '24px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '16px',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}>
               <div>
                 <h2 style={{ fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1711,7 +1735,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '10px' }}>
                 <div style={{
                   padding: '12px 14px',
                   borderRadius: 'var(--radius-sm)',
@@ -1766,7 +1790,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           </div>
 
           {/* Section: Skills & Competencies */}
-          <div className="card-white" style={{ padding: '24px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '24px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
@@ -1785,7 +1809,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
             </div>
 
             {/* Quick Add Skill Input */}
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
               <input
                 type="text"
                 placeholder="Type a skill (e.g. Java, Docker)..."
@@ -1799,6 +1823,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 }}
                 style={{
                   flex: 1,
+                  minWidth: '160px',
                   padding: '8px 12px',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--border-light)',
@@ -1927,7 +1952,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           </div>
 
           {/* Section: Profile Visibility Toggle */}
-          <div className="card-white" style={{ padding: '24px' }}>
+          <div className="card-white th-card-pad" style={{ padding: '24px' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',
@@ -1970,7 +1995,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           justifyContent: 'center',
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             width: '100%',
             maxWidth: '640px',
             maxHeight: '90vh',
@@ -2016,7 +2041,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Phone</label>
                   <input
@@ -2044,7 +2069,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>State / Region</label>
                   <input
@@ -2072,7 +2097,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Remote Preference</label>
                   <select
@@ -2180,7 +2205,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           justifyContent: 'center',
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             width: '100%',
             maxWidth: '600px',
             maxHeight: '90vh',
@@ -2229,7 +2254,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Location</label>
                   <input
@@ -2261,7 +2286,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Start Date</label>
                   <input
@@ -2354,7 +2379,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           justifyContent: 'center',
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             width: '100%',
             maxWidth: '560px',
             maxHeight: '90vh',
@@ -2417,7 +2442,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Start Year</label>
                   <input
@@ -2496,7 +2521,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           justifyContent: 'center',
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             width: '100%',
             maxWidth: '560px',
             maxHeight: '90vh',
@@ -2543,7 +2568,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Issue Date</label>
                   <input
@@ -2636,7 +2661,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           justifyContent: 'center',
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             width: '100%',
             maxWidth: '560px',
             maxHeight: '90vh',
@@ -2667,7 +2692,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Employment Type</label>
                   <select
@@ -2701,7 +2726,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '16px' }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '0.85rem' }}>Target Compensation (Amount)</label>
                   <input
@@ -2787,7 +2812,7 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
           justifyContent: 'center',
           padding: '20px',
         }}>
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             width: '100%',
             maxWidth: '520px',
             padding: '32px',
@@ -2843,8 +2868,10 @@ export const CandidateProfilePage = ({ onNavigateBack }) => {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       marginBottom: '16px',
+                      flexWrap: 'wrap',
+                      gap: '10px',
                     }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 180px' }}>
                         <div style={{
                           width: '38px',
                           height: '38px',
