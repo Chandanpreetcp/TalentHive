@@ -140,7 +140,7 @@ export const TopHeader = ({ currentView, onNavigate, onToggleMobileMenu }) => {
   const initials = user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'U';
 
   return (
-    <header style={{
+    <header className="th-header" style={{
       height: '56px',
       position: 'sticky',
       top: 0,
@@ -155,19 +155,19 @@ export const TopHeader = ({ currentView, onNavigate, onToggleMobileMenu }) => {
       justifyContent: 'space-between',
     }}>
       {/* Left: Breadcrumb */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
         {onToggleMobileMenu && (
-          <button onClick={onToggleMobileMenu} className="icon-btn" style={{ width: '32px', height: '32px' }}>
+          <button onClick={onToggleMobileMenu} className="icon-btn th-mobile-menu-btn" style={{ width: '32px', height: '32px', flexShrink: 0 }}>
             <Menu size={16} />
           </button>
         )}
-        <span style={{ fontSize: '0.85rem', color: '#aaa', fontWeight: 450 }}>TalentHive</span>
-        <span style={{ color: '#ddd', fontSize: '0.85rem' }}>/</span>
-        <span style={{ fontWeight: 600, fontSize: '0.9rem', color: '#111' }}>{getViewTitle()}</span>
+        <span className="th-header-crumb-root" style={{ fontSize: '0.85rem', color: '#aaa', fontWeight: 450 }}>TalentHive</span>
+        <span className="th-header-crumb-root" style={{ color: '#ddd', fontSize: '0.85rem' }}>/</span>
+        <span className="th-header-title" style={{ fontWeight: 600, fontSize: '0.9rem', color: '#111' }}>{getViewTitle()}</span>
       </div>
 
       {/* Right: Actions */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
 
         {/* Post a Job */}
         {isEmployerOrAdmin && onNavigate && (
@@ -211,7 +211,7 @@ export const TopHeader = ({ currentView, onNavigate, onToggleMobileMenu }) => {
 
           {/* Notif Dropdown */}
           {showNotifDropdown && (
-            <div style={{
+            <div className="th-notif-dropdown" style={{
               position: 'absolute',
               right: 0,
               top: 'calc(100% + 8px)',
