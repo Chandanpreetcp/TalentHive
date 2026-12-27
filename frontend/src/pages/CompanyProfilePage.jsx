@@ -198,12 +198,15 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
   }
 
   return (
-    <div style={{
-      maxWidth: '1040px',
-      margin: '0 auto',
-      padding: '36px 20px 80px',
-      width: '100%',
-    }}>
+    <div
+      className="th-page-container"
+      style={{
+        maxWidth: '1040px',
+        margin: '0 auto',
+        padding: '36px 20px 80px',
+        width: '100%',
+      }}
+    >
       
       {/* Top Bar: Navigation & Quick Actions */}
       <div style={{
@@ -295,7 +298,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
           {/* Main Hero Header Card */}
-          <div className="card-white" style={{
+          <div className="card-white th-card-pad" style={{
             padding: '36px',
             position: 'relative',
             overflow: 'hidden',
@@ -349,7 +352,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
               </div>
 
               {/* Title & Metadata */}
-              <div style={{ flex: 1, minWidth: '280px' }}>
+              <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
                   <h1 style={{
                     fontSize: '2rem',
@@ -459,6 +462,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            flexWrap: 'wrap',
             borderBottom: '1px solid var(--border-light)',
             paddingBottom: '2px',
           }}>
@@ -516,7 +520,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
               {/* Description Card */}
-              <div className="card-white" style={{ padding: '32px' }}>
+              <div className="card-white th-card-pad" style={{ padding: '32px' }}>
                 <h2 style={{
                   fontSize: '1.2rem',
                   fontWeight: 800,
@@ -544,7 +548,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
               {/* Company Snapshot Grid */}
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
                 gap: '20px',
               }}>
                 {/* Office Location Card */}
@@ -634,7 +638,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
                   {openJobs.map((job) => (
                     <div
                       key={job.id}
-                      className="card-white"
+                      className="card-white th-card-pad"
                       style={{
                         padding: '24px 28px',
                         display: 'flex',
@@ -646,7 +650,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
                       }}
                     >
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
                           <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, color: 'var(--primary-black)' }}>
                             {job.title}
                           </h3>
@@ -701,7 +705,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
         /* ============================================================ */
         /* EDIT / CREATE FORM MODE (INDEED MINIMAL AESTHETIC)            */
         /* ============================================================ */
-        <div className="card-white" style={{ padding: '36px 32px' }}>
+        <div className="card-white th-card-pad" style={{ padding: '36px 32px' }}>
           
           {/* Form Header */}
           <div style={{
@@ -728,12 +732,12 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
             {/* Grid Row 1: Company Name & Logo URL */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               gap: '20px',
               marginBottom: '20px',
             }}>
               <div className="form-group" style={{ marginBottom: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }}>
                   <label className="form-label" htmlFor="companyName" style={{ marginBottom: 0 }}>
                     {isAdmin ? 'Platform Entity Name' : 'Company Name'} <span style={{ color: 'var(--accent-red)' }}>*</span>
                   </label>
@@ -794,7 +798,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
             {/* Grid Row 2: Industry & Company Size */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               gap: '20px',
               marginBottom: '20px',
             }}>
@@ -848,7 +852,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
             {/* Grid Row 3: Office Location & Website */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               gap: '20px',
               marginBottom: '20px',
             }}>
@@ -893,7 +897,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
             {/* Grid Row 4: Contact Email & Phone */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               gap: '20px',
               marginBottom: '20px',
             }}>
@@ -959,6 +963,7 @@ export const CompanyProfilePage = ({ onNavigateBack, onNavigateToRequirements })
               gap: '12px',
               paddingTop: '20px',
               borderTop: '1px solid var(--border-light)',
+              flexWrap: 'wrap',
             }}>
               <button
                 type="button"
